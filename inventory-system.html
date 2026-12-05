@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --primary-dark: #0099ff;
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a2a;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cc0000;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding-left: 2.5rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        thead {
+            background: var(--bg-dark);
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--primary);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success { border-left: 4px solid var(--success); }
+        .notification.error { border-left: 4px solid var(--danger); }
+        .notification.info { border-left: 4px solid var(--primary); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.875rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 Inventory Management System</h1>
+            <p class="subtitle">Modernized by Parit M. Patel</p>
+        </header>
+
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Items</div>
+                <div class="stat-value" id="totalItems">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Low Stock Items</div>
+                <div class="stat-value" id="lowStockItems">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" id="totalOrders">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Users</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab active" data-tab="inventory">Inventory</button>
+            <button class="tab" data-tab="orders">Orders</button>
+            <button class="tab" data-tab="users">Users</button>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div class="tab-content active" id="inventory">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Add New Item</h2>
+                </div>
+                <form id="inventoryForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="itemName">Item Name *</label>
+                            <input type="text" id="itemName" required placeholder="Enter item name">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemQuantity">Quantity *</label>
+                            <input type="number" id="itemQuantity" required min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemType">Type *</label>
+                            <select id="itemType" required>
+                                <option value="">Select type</option>
+                                <option value="Raw Material">Raw Material</option>
+                                <option value="Finished Product">Finished Product</option>
+                                <option value="Supplies">Supplies</option>
+                                <option value="Equipment">Equipment</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>➕</span> Add Item
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearInventoryForm()">
+                        Clear
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Inventory List</h2>
+                </div>
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="inventorySearch" placeholder="Search inventory...">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="tab-content" id="orders">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Create New Order</h2>
+                </div>
+                <form id="orderForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="orderCustomer">Customer Name *</label>
+                            <input type="text" id="orderCustomer" required placeholder="Enter customer name">
+                        </div>
+                        <div class="form-group">
+                            <label for="orderItem">Item *</label>
+                            <select id="orderItem" required>
+                                <option value="">Select item</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="orderQuantity">Quantity *</label>
+                            <input type="number" id="orderQuantity" required min="1" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="orderStatus">Status *</label>
+                            <select id="orderStatus" required>
+                                <option value="Pending">Pending</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Delivered">Delivered</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>📝</span> Create Order
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearOrderForm()">
+                        Clear
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Orders List</h2>
+                </div>
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="orderSearch" placeholder="Search orders...">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-content" id="users">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Add New User</h2>
+                </div>
+                <form id="userForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="userName">Full Name *</label>
+                            <input type="text" id="userName" required placeholder="Enter full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmail">Email *</label>
+                            <input type="email" id="userEmail" required placeholder="user@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="userRole">Role *</label>
+                            <select id="userRole" required>
+                                <option value="">Select role</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Staff">Staff</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>👤</span> Add User
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearUserForm()">
+                        Clear
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Users List</h2>
+                </div>
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="userSearch" placeholder="Search users...">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Edit Item</h3>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody">
+                <!-- Dynamic form content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAll();
+            updateStats();
+            setupEventListeners();
+            loadSampleData();
+        });
+
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.dataset.tab;
+                    switchTab(targetTab);
+                });
+            });
+
+            // Form submissions
+            document.getElementById('inventoryForm').addEventListener('submit', addInventoryItem);
+            document.getElementById('orderForm').addEventListener('submit', addOrder);
+            document.getElementById('userForm').addEventListener('submit', addUser);
+
+            // Search functionality
+            document.getElementById('inventorySearch').addEventListener('input', filterInventory);
+            document.getElementById('orderSearch').addEventListener('input', filterOrders);
+            document.getElementById('userSearch').addEventListener('input', filterUsers);
+        }
+
+        function switchTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            // Show corresponding content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Inventory Functions
+        function addInventoryItem(e) {
+            e.preventDefault();
+            const item = {
+                id: Date.now(),
+                name: document.getElementById('itemName').value,
+                quantity: parseInt(document.getElementById('itemQuantity').value),
+                type: document.getElementById('itemType').value
+            };
+
+            inventory.push(item);
+            saveData('inventory');
+            renderInventory();
+            updateStats();
+            updateOrderItemDropdown();
+            clearInventoryForm();
+            showNotification('Item added successfully!', 'success');
+        }
+
+        function renderInventory(items = inventory) {
+            const tbody = document.getElementById('inventoryTableBody');
+            
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div>📦</div>
+                            <p>No inventory items found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td>#${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.type}</td>
+                    <td>${getStockBadge(item.quantity)}</td>
+                    <td class="action-btns">
+                        <button class="btn btn-secondary btn-small" onclick="editInventory(${item.id})">
+                            ✏️ Edit
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="deleteInventory(${item.id})">
+                            🗑️ Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStockBadge(quantity) {
+            if (quantity === 0) return '<span class="badge badge-danger">Out of Stock</span>';
+            if (quantity < 20) return '<span class="badge badge-warning">Low Stock</span>';
+            return '<span class="badge badge-success">In Stock</span>';
+        }
+
+        function editInventory(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+
+            const modalBody = document.getElementById('modalBody');
+            document.getElementById('modalTitle').textContent = 'Edit Inventory Item';
+            
+            modalBody.innerHTML = `
+                <form id="editInventoryForm" onsubmit="updateInventory(event, ${id})">
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="editItemName" value="${item.name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="editItemQuantity" value="${item.quantity}" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="editItemType" required>
+                            <option value="Raw Material" ${item.type === 'Raw Material' ? 'selected' : ''}>Raw Material</option>
+                            <option value="Finished Product" ${item.type === 'Finished Product' ? 'selected' : ''}>Finished Product</option>
+                            <option value="Supplies" ${item.type === 'Supplies' ? 'selected' : ''}>Supplies</option>
+                            <option value="Equipment" ${item.type === 'Equipment' ? 'selected' : ''}>Equipment</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function updateInventory(e, id) {
+            e.preventDefault();
+            const index = inventory.findIndex(i => i.id === id);
+            
+            inventory[index] = {
+                ...inventory[index],
+                name: document.getElementById('editItemName').value,
+                quantity: parseInt(document.getElementById('editItemQuantity').value),
+                type: document.getElementById('editItemType').value
+            };
+
+            saveData('inventory');
+            renderInventory();
+            updateStats();
+            updateOrderItemDropdown();
+            closeModal();
+            showNotification('Item updated successfully!', 'success');
+        }
+
+        function deleteInventory(id) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                inventory = inventory.filter(i => i.id !== id);
+                saveData('inventory');
+                renderInventory();
+                updateStats();
+                updateOrderItemDropdown();
+                showNotification('Item deleted successfully!', 'info');
+            }
+        }
+
+        function clearInventoryForm() {
+            document.getElementById('inventoryForm').reset();
+        }
+
+        function filterInventory(e) {
+            const search = e.target.value.toLowerCase();
+            const filtered = inventory.filter(item =>
+                item.name.toLowerCase().includes(search) ||
+                item.type.toLowerCase().includes(search)
+            );
+            renderInventory(filtered);
+        }
+
+        // Order Functions
+        function addOrder(e) {
+            e.preventDefault();
+            const order = {
+                id: Date.now(),
+                customer: document.getElementById('orderCustomer').value,
+                item: document.getElementById('orderItem').value,
+                quantity: parseInt(document.getElementById('orderQuantity').value),
+                status: document.getElementById('orderStatus').value,
+                date: new Date().toLocaleDateString()
+            };
+
+            orders.push(order);
+            saveData('orders');
+            renderOrders();
+            updateStats();
+            clearOrderForm();
+            showNotification('Order created successfully!', 'success');
+        }
+
+        function renderOrders(items = orders) {
+            const tbody = document.getElementById('orderTableBody');
+            
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div>📝</div>
+                            <p>No orders found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = items.map(order => `
+                <tr>
+                    <td>#${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.item}</td>
+                    <td>${order.quantity}</td>
+                    <td>${getOrderBadge(order.status)}</td>
+                    <td>${order.date}</td>
+                    <td class="action-btns">
+                        <button class="btn btn-secondary btn-small" onclick="editOrder(${order.id})">
+                            ✏️ Edit
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="deleteOrder(${order.id})">
+                            🗑️ Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getOrderBadge(status) {
+            const badges = {
+                'Pending': 'warning',
+                'Processing': 'info',
+                'Shipped': 'info',
+                'Delivered': 'success'
+            };
+            return `<span class="badge badge-${badges[status]}">${status}</span>`;
+        }
+
+        function editOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+
+            const modalBody = document.getElementById('modalBody');
+            document.getElementById('modalTitle').textContent = 'Edit Order';
+            
+            modalBody.innerHTML = `
+                <form id="editOrderForm" onsubmit="updateOrder(event, ${id})">
+                    <div class="form-group">
+                        <label>Customer Name</label>
+                        <input type="text" id="editOrderCustomer" value="${order.customer}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Item</label>
+                        <input type="text" id="editOrderItem" value="${order.item}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="editOrderQuantity" value="${order.quantity}" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editOrderStatus" required>
+                            <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                            <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                            <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function updateOrder(e, id) {
+            e.preventDefault();
+            const index = orders.findIndex(o => o.id === id);
+            
+            orders[index] = {
+                ...orders[index],
+                customer: document.getElementById('editOrderCustomer').value,
+                item: document.getElementById('editOrderItem').value,
+                quantity: parseInt(document.getElementById('editOrderQuantity').value),
+                status: document.getElementById('editOrderStatus').value
+            };
+
+            saveData('orders');
+            renderOrders();
+            closeModal();
+            showNotification('Order updated successfully!', 'success');
+        }
+
+        function deleteOrder(id) {
+            if (confirm('Are you sure you want to delete this order?')) {
+                orders = orders.filter(o => o.id !== id);
+                saveData('orders');
+                renderOrders();
+                updateStats();
+                showNotification('Order deleted successfully!', 'info');
+            }
+        }
+
+        function clearOrderForm() {
+            document.getElementById('orderForm').reset();
+        }
+
+        function filterOrders(e) {
+            const search = e.target.value.toLowerCase();
+            const filtered = orders.filter(order =>
+                order.customer.toLowerCase().includes(search) ||
+                order.item.toLowerCase().includes(search) ||
+                order.status.toLowerCase().includes(search)
+            );
+            renderOrders(filtered);
+        }
+
+        function updateOrderItemDropdown() {
+            const select = document.getElementById('orderItem');
+            select.innerHTML = '<option value="">Select item</option>' +
+                inventory.map(item => `<option value="${item.name}">${item.name}</option>`).join('');
+        }
+
+        // User Functions
+        function addUser(e) {
+            e.preventDefault();
+            const user = {
+                id: Date.now(),
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                role: document.getElementById('userRole').value
+            };
+
+            users.push(user);
+            saveData('users');
+            renderUsers();
+            updateStats();
+            clearUserForm();
+            showNotification('User added successfully!', 'success');
+        }
+
+        function renderUsers(items = users) {
+            const tbody = document.getElementById('userTableBody');
+            
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div>👤</div>
+                            <p>No users found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = items.map(user => `
+                <tr>
+                    <td>#${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge badge-info">${user.role}</span></td>
+                    <td class="action-btns">
+                        <button class="btn btn-secondary btn-small" onclick="editUser(${user.id})">
+                            ✏️ Edit
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="deleteUser(${user.id})">
+                            🗑️ Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editUser(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+
+            const modalBody = document.getElementById('modalBody');
+            document.getElementById('modalTitle').textContent = 'Edit User';
+            
+            modalBody.innerHTML = `
+                <form id="editUserForm" onsubmit="updateUser(event, ${id})">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editUserName" value="${user.name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editUserEmail" value="${user.email}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="editUserRole" required>
+                            <option value="Admin" ${user.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                            <option value="Manager" ${user.role === 'Manager' ? 'selected' : ''}>Manager</option>
+                            <option value="Staff" ${user.role === 'Staff' ? 'selected' : ''}>Staff</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function updateUser(e, id) {
+            e.preventDefault();
+            const index = users.findIndex(u => u.id === id);
+            
+            users[index] = {
+                ...users[index],
+                name: document.getElementById('editUserName').value,
+                email: document.getElementById('editUserEmail').value,
+                role: document.getElementById('editUserRole').value
+            };
+
+            saveData('users');
+            renderUsers();
+            closeModal();
+            showNotification('User updated successfully!', 'success');
+        }
+
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                users = users.filter(u => u.id !== id);
+                saveData('users');
+                renderUsers();
+                updateStats();
+                showNotification('User deleted successfully!', 'info');
+            }
+        }
+
+        function clearUserForm() {
+            document.getElementById('userForm').reset();
+        }
+
+        function filterUsers(e) {
+            const search = e.target.value.toLowerCase();
+            const filtered = users.filter(user =>
+                user.name.toLowerCase().includes(search) ||
+                user.email.toLowerCase().includes(search) ||
+                user.role.toLowerCase().includes(search)
+            );
+            renderUsers(filtered);
+        }
+
+        // Utility Functions
+        function saveData(type) {
+            localStorage.setItem(type, JSON.stringify(eval(type)));
+        }
+
+        function renderAll() {
+            renderInventory();
+            renderOrders();
+            renderUsers();
+            updateOrderItemDropdown();
+        }
+
+        function updateStats() {
+            document.getElementById('totalItems').textContent = inventory.length;
+            document.getElementById('lowStockItems').textContent = inventory.filter(i => i.quantity < 20).length;
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalUsers').textContent = users.length;
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function loadSampleData() {
+            if (inventory.length === 0) {
+                inventory = [
+                    { id: 1, name: 'Steel Sheets', quantity: 50, type: 'Raw Material' },
+                    { id: 2, name: 'Aluminum Rods', quantity: 15, type: 'Raw Material' },
+                    { id: 3, name: 'Widget A', quantity: 100, type: 'Finished Product' },
+                    { id: 4, name: 'Safety Gloves', quantity: 5, type: 'Supplies' }
+                ];
+                saveData('inventory');
+            }
+
+            if (users.length === 0) {
+                users = [
+                    { id: 1, name: 'Parit M. Patel', email: 'paritpatel1501@gmail.com', role: 'Admin' },
+                    { id: 2, name: 'John Manager', email: 'john@example.com', role: 'Manager' }
+                ];
+                saveData('users');
+            }
+
+            if (orders.length === 0) {
+                orders = [
+                    { id: 1, customer: 'Acme Corp', item: 'Widget A', quantity: 25, status: 'Processing', date: new Date().toLocaleDateString() }
+                ];
+                saveData('orders');
+            }
+
+            renderAll();
+            updateStats();
+        }
+
+        // Close modal on outside click
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

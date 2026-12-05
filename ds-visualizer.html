@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --primary-dark: #0099ff;
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a2a;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .ds-list {
+            list-style: none;
+        }
+
+        .ds-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .ds-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .ds-item.active {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(0, 153, 255, 0.1));
+            border-color: var(--primary);
+        }
+
+        .content-area {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            min-height: 600px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            width: 100px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .visualization-area {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            position: relative;
+            overflow: auto;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Array Visualization */
+        .array-container {
+            display: flex;
+            gap: 5px;
+            align-items: flex-end;
+        }
+
+        .array-item {
+            width: 50px;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0.5rem;
+            color: var(--bg-dark);
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .array-item.comparing {
+            background: var(--warning);
+        }
+
+        .array-item.sorted {
+            background: var(--success);
+        }
+
+        .array-index {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stack Visualization */
+        .stack-container {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 5px;
+            min-width: 150px;
+        }
+
+        .stack-item {
+            background: var(--primary);
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--bg-dark);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Queue Visualization */
+        .queue-container {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .queue-item {
+            background: var(--primary);
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--bg-dark);
+            min-width: 60px;
+            animation: queueSlide 0.3s;
+        }
+
+        @keyframes queueSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .queue-label {
+            position: absolute;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Linked List Visualization */
+        .linked-list-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .list-node {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .node-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .node-arrow {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* Binary Tree Visualization */
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        .tree-node {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0.5rem;
+            position: relative;
+        }
+
+        .tree-level {
+            display: flex;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .complexity {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .complexity-item {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .complexity-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .complexity-value {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .speed-control label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .status-message {
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border-left: 3px solid var(--primary);
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .array-item {
+                width: 40px;
+            }
+        }
+
+        /* Data Structure Reference Cards */
+        .ds-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .ds-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 217, 255, 0.1);
+        }
+
+        .ds-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ds-card-header h4 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .ds-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .ds-description strong {
+            color: var(--text-primary);
+        }
+
+        .ds-usecase {
+            background: rgba(0, 255, 136, 0.05);
+            border-left: 3px solid var(--success);
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .ds-usecase strong {
+            color: var(--success);
+        }
+
+        .ds-example {
+            background: rgba(255, 170, 0, 0.05);
+            border-left: 3px solid var(--warning);
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .ds-example strong {
+            color: var(--warning);
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Data Structures Visualizer</h1>
+            <p class="subtitle">Interactive tool for learning and visualizing fundamental CS concepts</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <h3>Data Structures</h3>
+                <ul class="ds-list">
+                    <li class="ds-item active" data-structure="array">📊 Array / Sorting</li>
+                    <li class="ds-item" data-structure="stack">📚 Stack (LIFO)</li>
+                    <li class="ds-item" data-structure="queue">🎫 Queue (FIFO)</li>
+                    <li class="ds-item" data-structure="linkedlist">🔗 Linked List</li>
+                    <li class="ds-item" data-structure="binarytree">🌳 Binary Tree</li>
+                    <li class="ds-item" data-structure="binarysearch">🔍 Binary Search</li>
+                    <li class="ds-item" data-structure="hashtable">🔑 Hash Table</li>
+                    <li class="ds-item" data-structure="heap">⛰️ Min/Max Heap</li>
+                    <li class="ds-item" data-structure="graph">🕸️ Graph (DFS/BFS)</li>
+                </ul>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content-area">
+                <div class="content-header">
+                    <h2 class="content-title" id="contentTitle">Array & Sorting Algorithms</h2>
+                </div>
+
+                <!-- Controls Section -->
+                <div class="controls" id="controlsArea">
+                    <!-- Dynamic controls will be inserted here -->
+                </div>
+
+                <!-- Status Message -->
+                <div class="status-message" id="statusMessage">
+                    Ready to visualize! Choose an action above.
+                </div>
+
+                <!-- Step Explanation -->
+                <div style="background: rgba(0, 217, 255, 0.05); border: 1px solid var(--primary); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <h4 style="color: var(--primary); font-size: 0.875rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;">📝 Current Operation</h4>
+                    <div id="stepExplanation" style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6;">
+                        Select an operation from the controls above to see step-by-step explanation
+                    </div>
+                </div>
+
+                <!-- Visualization Area -->
+                <div class="visualization-area" id="visualizationArea">
+                    <!-- Visualizations will be rendered here -->
+                </div>
+
+                <!-- Information Box -->
+                <div class="info-box" id="infoBox">
+                    <!-- Dynamic information will be inserted here -->
+                </div>
+
+                <!-- Data Structures Reference Guide -->
+                <div style="margin-top: 3rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.25rem;">📚 Data Structure Guide</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1rem;">
+                        <!-- Array/Sorting Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>📊 Array & Sorting</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('array')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> A collection of items stored together in a numbered list. You can access any item instantly if you know its position!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Storing ordered lists, accessing items by index, when size is known
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Contact lists, playlists, shopping carts, student grades, game high scores
+                            </div>
+                        </div>
+
+                        <!-- Stack Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>📚 Stack (LIFO)</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('stack')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> Last In, First Out - like a stack of plates. You can only add or remove from the top!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Undo/redo functionality, browser back button, function call tracking
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Text editor undo, browser history, calculator expression evaluation, recursion management
+                            </div>
+                        </div>
+
+                        <!-- Queue Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🎫 Queue (FIFO)</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('queue')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> First In, First Out - like a line at a store. First person in line is first to be served!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Processing tasks in order, handling requests, buffering
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Print queue, customer service lines, message queues, breadth-first search, CPU task scheduling
+                            </div>
+                        </div>
+
+                        <!-- Linked List Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🔗 Linked List</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('linkedlist')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> Items connected like a chain, where each item points to the next one. Easy to insert/remove anywhere!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Frequent insertions/deletions, dynamic size, implementing stacks/queues
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Music playlists (next/previous), image viewers, browser cache, blockchain, undo systems
+                            </div>
+                        </div>
+
+                        <!-- Binary Tree Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🌳 Binary Search Tree</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('binarytree')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> A tree where each item has up to 2 children. Smaller values go left, larger go right. Super fast searching!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Fast searching, maintaining sorted data, hierarchical data
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> File systems, databases, autocomplete, decision trees, expression parsing
+                            </div>
+                        </div>
+
+                        <!-- Binary Search Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🔍 Binary Search</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('binarysearch')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> A smart way to find something in a sorted list by repeatedly cutting the search area in half. Lightning fast!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Searching sorted arrays, finding items in large datasets
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Dictionary lookup, phone book search, version control (git bisect), database indexing
+                            </div>
+                        </div>
+
+                        <!-- Hash Table Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🔑 Hash Table</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('hashtable')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> Stores key-value pairs for instant lookup. Like a super-fast dictionary - give it a word, get the definition immediately!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Fast lookups by key, storing unique values, caching
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Password storage, cache systems, counting word frequency, symbol tables in compilers, database indexing
+                            </div>
+                        </div>
+
+                        <!-- Heap Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>⛰️ Min/Max Heap</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('heap')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> A special tree where the parent is always bigger (or smaller) than its children. Perfect for finding min/max quickly!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Priority queues, finding top K elements, scheduling
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Hospital emergency rooms (priority), OS task scheduling, Dijkstra's algorithm, event-driven simulation
+                            </div>
+                        </div>
+
+                        <!-- Graph Card -->
+                        <div class="ds-card">
+                            <div class="ds-card-header">
+                                <h4>🕸️ Graph (DFS/BFS)</h4>
+                                <button class="btn btn-secondary btn-small" onclick="quickDemoDS('graph')">Quick Demo</button>
+                            </div>
+                            <div class="ds-description">
+                                <strong>What it is:</strong> Points (nodes) connected by lines (edges). Can represent any network of connected things. DFS goes deep, BFS goes wide!
+                            </div>
+                            <div class="ds-usecase">
+                                <strong>When to use:</strong> Social networks, maps/navigation, dependencies, networks
+                            </div>
+                            <div class="ds-example">
+                                <strong>Real-world:</strong> Google Maps, Facebook friends, airline routes, web crawlers, recommendation systems, network routing
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentStructure = 'array';
+        let animationSpeed = 500;
+        let isAnimating = false;
+
+        // Data storage
+        let arrayData = [];
+        let stackData = [];
+        let queueData = [];
+        let linkedListData = [];
+        let binaryTreeData = [];
+        let hashTableData = {};
+        let heapData = [];
+        let heapType = 'max'; // 'max' or 'min'
+        let graphData = { nodes: [], edges: [] };
+
+        // Helper function for step explanations
+        function updateStepExplanation(text) {
+            const el = document.getElementById('stepExplanation');
+            if (el) el.textContent = text;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigationListeners();
+            renderStructure('array');
+        });
+
+        function setupNavigationListeners() {
+            document.querySelectorAll('.ds-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (isAnimating) {
+                        showStatus('Please wait for current animation to complete', 'warning');
+                        return;
+                    }
+
+                    document.querySelectorAll('.ds-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const structure = this.dataset.structure;
+                    currentStructure = structure;
+                    renderStructure(structure);
+                });
+            });
+        }
+
+        function renderStructure(structure) {
+            const title = document.getElementById('contentTitle');
+            const controls = document.getElementById('controlsArea');
+            const visualization = document.getElementById('visualizationArea');
+            const infoBox = document.getElementById('infoBox');
+
+            switch(structure) {
+                case 'array':
+                    title.textContent = 'Array & Sorting Algorithms';
+                    renderArrayControls(controls);
+                    renderArrayInfo(infoBox);
+                    initializeArray();
+                    break;
+                case 'stack':
+                    title.textContent = 'Stack (LIFO)';
+                    renderStackControls(controls);
+                    renderStackInfo(infoBox);
+                    stackData = [];
+                    visualizeStack();
+                    break;
+                case 'queue':
+                    title.textContent = 'Queue (FIFO)';
+                    renderQueueControls(controls);
+                    renderQueueInfo(infoBox);
+                    queueData = [];
+                    visualizeQueue();
+                    break;
+                case 'linkedlist':
+                    title.textContent = 'Linked List';
+                    renderLinkedListControls(controls);
+                    renderLinkedListInfo(infoBox);
+                    linkedListData = [];
+                    visualizeLinkedList();
+                    break;
+                case 'binarytree':
+                    title.textContent = 'Binary Search Tree';
+                    renderBinaryTreeControls(controls);
+                    renderBinaryTreeInfo(infoBox);
+                    binaryTreeData = [];
+                    visualizeBinaryTree();
+                    break;
+                case 'binarysearch':
+                    title.textContent = 'Binary Search Algorithm';
+                    renderBinarySearchControls(controls);
+                    renderBinarySearchInfo(infoBox);
+                    initializeBinarySearchArray();
+                    break;
+                case 'hashtable':
+                    title.textContent = 'Hash Table';
+                    renderHashTableControls(controls);
+                    renderHashTableInfo(infoBox);
+                    hashTableData = {};
+                    visualizeHashTable();
+                    break;
+                case 'heap':
+                    title.textContent = 'Min/Max Heap';
+                    renderHeapControls(controls);
+                    renderHeapInfo(infoBox);
+                    heapData = [];
+                    heapType = 'max';
+                    visualizeHeap();
+                    break;
+                case 'graph':
+                    title.textContent = 'Graph (DFS/BFS)';
+                    renderGraphControls(controls);
+                    renderGraphInfo(infoBox);
+                    graphData = { nodes: [], edges: [] };
+                    visualizeGraph();
+                    break;
+            }
+        }
+
+        // ============ ARRAY & SORTING ============
+        function renderArrayControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">📚 What are Arrays?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        An array stores multiple items in order. You can access any item instantly by its position (index).
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world example:</strong> Your phone's contact list, playlists in Spotify, shopping cart items on Amazon.
+                    </p>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="arraySize" placeholder="Size" value="10" min="5" max="50">
+                    <button class="btn btn-primary" onclick="generateRandomArray()">Generate Random</button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="arrayValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-secondary" onclick="addToArray()">Add Value</button>
+                </div>
+                <button class="btn btn-primary" onclick="bubbleSort()">Bubble Sort</button>
+                <button class="btn btn-primary" onclick="selectionSort()">Selection Sort</button>
+                <button class="btn btn-secondary" onclick="shuffleArray()">Shuffle</button>
+                <div class="speed-control">
+                    <label>Speed:</label>
+                    <input type="range" min="100" max="2000" value="500" step="100" 
+                           oninput="animationSpeed = 2100 - this.value">
+                </div>
+            `;
+        }
+
+        function initializeArray() {
+            arrayData = Array.from({length: 10}, () => Math.floor(Math.random() * 100) + 1);
+            visualizeArray();
+        }
+
+        function generateRandomArray() {
+            const size = parseInt(document.getElementById('arraySize').value) || 10;
+            arrayData = Array.from({length: Math.min(size, 50)}, () => Math.floor(Math.random() * 100) + 1);
+            visualizeArray();
+            showStatus('Generated random array');
+        }
+
+        function addToArray() {
+            const value = parseInt(document.getElementById('arrayValue').value);
+            if (value && value > 0 && value <= 100) {
+                arrayData.push(value);
+                visualizeArray();
+                showStatus(`Added ${value} to array`);
+                document.getElementById('arrayValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function shuffleArray() {
+            for (let i = arrayData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arrayData[i], arrayData[j]] = [arrayData[j], arrayData[i]];
+            }
+            visualizeArray();
+            showStatus('Array shuffled');
+        }
+
+        function visualizeArray(comparingIndices = [], sortedIndices = []) {
+            const container = document.getElementById('visualizationArea');
+            const maxHeight = 300;
+            const maxValue = Math.max(...arrayData);
+
+            container.innerHTML = `
+                <div class="array-container">
+                    ${arrayData.map((value, index) => {
+                        const height = (value / maxValue) * maxHeight;
+                        let className = 'array-item';
+                        if (comparingIndices.includes(index)) className += ' comparing';
+                        if (sortedIndices.includes(index)) className += ' sorted';
+                        
+                        return `
+                            <div class="${className}" style="height: ${height}px;">
+                                ${value}
+                                <span class="array-index">${index}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function bubbleSort() {
+            if (isAnimating) return;
+            isAnimating = true;
+            showStatus('Running Bubble Sort...');
+
+            const n = arrayData.length;
+            for (let i = 0; i < n - 1; i++) {
+                for (let j = 0; j < n - i - 1; j++) {
+                    visualizeArray([j, j + 1], []);
+                    await sleep(animationSpeed);
+
+                    if (arrayData[j] > arrayData[j + 1]) {
+                        [arrayData[j], arrayData[j + 1]] = [arrayData[j + 1], arrayData[j]];
+                        visualizeArray([j, j + 1], []);
+                        await sleep(animationSpeed);
+                    }
+                }
+            }
+
+            visualizeArray([], arrayData.map((_, i) => i));
+            showStatus('Bubble Sort complete!');
+            isAnimating = false;
+        }
+
+        async function selectionSort() {
+            if (isAnimating) return;
+            isAnimating = true;
+            showStatus('Running Selection Sort...');
+
+            const n = arrayData.length;
+            for (let i = 0; i < n - 1; i++) {
+                let minIdx = i;
+                for (let j = i + 1; j < n; j++) {
+                    visualizeArray([minIdx, j], Array.from({length: i}, (_, k) => k));
+                    await sleep(animationSpeed);
+
+                    if (arrayData[j] < arrayData[minIdx]) {
+                        minIdx = j;
+                    }
+                }
+
+                if (minIdx !== i) {
+                    [arrayData[i], arrayData[minIdx]] = [arrayData[minIdx], arrayData[i]];
+                }
+            }
+
+            visualizeArray([], arrayData.map((_, i) => i));
+            showStatus('Selection Sort complete!');
+            isAnimating = false;
+        }
+
+        function renderArrayInfo(container) {
+            container.innerHTML = `
+                <h4>About Arrays & Sorting</h4>
+                <p>
+                    An array is a collection of elements stored at contiguous memory locations. 
+                    Sorting algorithms rearrange elements in a specific order (ascending or descending).
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Bubble Sort Time</div>
+                        <div class="complexity-value">O(n²)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Selection Sort Time</div>
+                        <div class="complexity-value">O(n²)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Array Access</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Space</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ STACK ============
+        function renderStackControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">📚 What is a Stack (LIFO)?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Stack = Last In, First Out. Like stacking plates - you can only add/remove from the top.
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Browser back button (undo history), function calls in programs, Ctrl+Z undo feature.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoStack()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="stackValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-primary" onclick="push()">Push</button>
+                </div>
+                <button class="btn btn-secondary" onclick="pop()">Pop</button>
+                <button class="btn btn-secondary" onclick="peek()">Peek</button>
+                <button class="btn btn-danger" onclick="clearStack()">Clear</button>
+            `;
+        }
+
+        function push() {
+            const value = parseInt(document.getElementById('stackValue').value);
+            if (value && value > 0 && value <= 100) {
+                stackData.push(value);
+                visualizeStack();
+                showStatus(`Pushed ${value} onto stack`);
+                document.getElementById('stackValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function pop() {
+            if (stackData.length > 0) {
+                const value = stackData.pop();
+                visualizeStack();
+                showStatus(`Popped ${value} from stack`);
+            } else {
+                showStatus('Stack is empty!', 'warning');
+            }
+        }
+
+        function peek() {
+            if (stackData.length > 0) {
+                showStatus(`Top element: ${stackData[stackData.length - 1]}`);
+            } else {
+                showStatus('Stack is empty!', 'warning');
+            }
+        }
+
+        function clearStack() {
+            stackData = [];
+            visualizeStack();
+            showStatus('Stack cleared');
+        }
+
+        function visualizeStack() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (stackData.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Stack is empty. Push some values!</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="stack-container">
+                    ${stackData.map((value, index) => `
+                        <div class="stack-item">
+                            ${value}
+                            ${index === stackData.length - 1 ? ' ← TOP' : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderStackInfo(container) {
+            container.innerHTML = `
+                <h4>About Stack (LIFO)</h4>
+                <p>
+                    A stack is a linear data structure that follows the Last In First Out (LIFO) principle. 
+                    The last element added is the first one to be removed. Think of it like a stack of plates.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Push (Insert)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Pop (Remove)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Peek (Top)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Search</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ QUEUE ============
+        function renderQueueControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🎫 What is a Queue (FIFO)?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Queue = First In, First Out. Like waiting in line - first person in line is served first.
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Print queue, customer service lines, message queues in apps, Spotify song queue.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoQueue()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="queueValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-primary" onclick="enqueue()">Enqueue</button>
+                </div>
+                <button class="btn btn-secondary" onclick="dequeue()">Dequeue</button>
+                <button class="btn btn-secondary" onclick="queueFront()">Front</button>
+                <button class="btn btn-danger" onclick="clearQueue()">Clear</button>
+            `;
+        }
+
+        function enqueue() {
+            const value = parseInt(document.getElementById('queueValue').value);
+            if (value && value > 0 && value <= 100) {
+                queueData.push(value);
+                visualizeQueue();
+                showStatus(`Enqueued ${value}`);
+                document.getElementById('queueValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function dequeue() {
+            if (queueData.length > 0) {
+                const value = queueData.shift();
+                visualizeQueue();
+                showStatus(`Dequeued ${value}`);
+            } else {
+                showStatus('Queue is empty!', 'warning');
+            }
+        }
+
+        function queueFront() {
+            if (queueData.length > 0) {
+                showStatus(`Front element: ${queueData[0]}`);
+            } else {
+                showStatus('Queue is empty!', 'warning');
+            }
+        }
+
+        function clearQueue() {
+            queueData = [];
+            visualizeQueue();
+            showStatus('Queue cleared');
+        }
+
+        function visualizeQueue() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (queueData.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Queue is empty. Enqueue some values!</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="position: relative;">
+                    <div class="queue-label" style="top: -30px; left: 0;">FRONT →</div>
+                    <div class="queue-container">
+                        ${queueData.map(value => `
+                            <div class="queue-item">${value}</div>
+                        `).join('')}
+                    </div>
+                    <div class="queue-label" style="bottom: -30px; right: 0;">← REAR</div>
+                </div>
+            `;
+        }
+
+        function renderQueueInfo(container) {
+            container.innerHTML = `
+                <h4>About Queue (FIFO)</h4>
+                <p>
+                    A queue is a linear data structure that follows the First In First Out (FIFO) principle. 
+                    The first element added is the first one to be removed. Think of it like a line at a store.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Enqueue (Insert)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Dequeue (Remove)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Front (Peek)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Search</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ LINKED LIST ============
+        function renderLinkedListControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🔗 What is a Linked List?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Each item points to the next item (like a chain). Easy to add/remove items anywhere in the list.
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Music playlists, image galleries (swipe through photos), blockchain transactions.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoLinkedList()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="listValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-primary" onclick="addToList()">Add to End</button>
+                </div>
+                <button class="btn btn-secondary" onclick="addToListFront()">Add to Front</button>
+                <button class="btn btn-secondary" onclick="removeFromList()">Remove Last</button>
+                <button class="btn btn-danger" onclick="clearList()">Clear</button>
+            `;
+        }
+
+        function addToList() {
+            const value = parseInt(document.getElementById('listValue').value);
+            if (value && value > 0 && value <= 100) {
+                linkedListData.push(value);
+                visualizeLinkedList();
+                showStatus(`Added ${value} to end of list`);
+                document.getElementById('listValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function addToListFront() {
+            const value = parseInt(document.getElementById('listValue').value);
+            if (value && value > 0 && value <= 100) {
+                linkedListData.unshift(value);
+                visualizeLinkedList();
+                showStatus(`Added ${value} to front of list`);
+                document.getElementById('listValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function removeFromList() {
+            if (linkedListData.length > 0) {
+                const value = linkedListData.pop();
+                visualizeLinkedList();
+                showStatus(`Removed ${value} from list`);
+            } else {
+                showStatus('List is empty!', 'warning');
+            }
+        }
+
+        function clearList() {
+            linkedListData = [];
+            visualizeLinkedList();
+            showStatus('List cleared');
+        }
+
+        function visualizeLinkedList() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (linkedListData.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Linked list is empty. Add some nodes!</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="linked-list-container">
+                    <div style="color: var(--text-secondary); margin-right: 1rem;">HEAD →</div>
+                    ${linkedListData.map((value, index) => `
+                        <div class="list-node">
+                            <div class="node-value">${value}</div>
+                        </div>
+                        ${index < linkedListData.length - 1 ? '<div class="node-arrow">→</div>' : ''}
+                    `).join('')}
+                    <div style="color: var(--text-secondary); margin-left: 1rem;">→ NULL</div>
+                </div>
+            `;
+        }
+
+        function renderLinkedListInfo(container) {
+            container.innerHTML = `
+                <h4>About Linked List</h4>
+                <p>
+                    A linked list is a linear data structure where elements are stored in nodes. 
+                    Each node contains data and a reference (pointer) to the next node in the sequence.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Insert at Head</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Insert at Tail</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Delete</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Search</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ BINARY TREE ============
+        function renderBinaryTreeControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🌳 What is a Binary Search Tree?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Each node has up to 2 children. Left child is smaller, right child is larger. Super fast searching!
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> File system folders, autocomplete suggestions, database indexes.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoBinaryTree()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="treeValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-primary" onclick="insertIntoTree()">Insert</button>
+                </div>
+                <button class="btn btn-danger" onclick="clearTree()">Clear</button>
+                <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+                    💡 Values are inserted following BST rules (left < parent < right)
+                </div>
+            `;
+        }
+
+        function insertIntoTree() {
+            const value = parseInt(document.getElementById('treeValue').value);
+            if (value && value > 0 && value <= 100) {
+                if (binaryTreeData.length === 0) {
+                    binaryTreeData.push(value);
+                } else {
+                    // Simple array representation of binary tree
+                    binaryTreeData.push(value);
+                    binaryTreeData.sort((a, b) => a - b);
+                }
+                visualizeBinaryTree();
+                showStatus(`Inserted ${value} into tree`);
+                document.getElementById('treeValue').value = '';
+            } else {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+            }
+        }
+
+        function clearTree() {
+            binaryTreeData = [];
+            visualizeBinaryTree();
+            showStatus('Tree cleared');
+        }
+
+        function visualizeBinaryTree() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (binaryTreeData.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Tree is empty. Insert some values!</div>';
+                return;
+            }
+
+            // Simple visualization - shows values in levels
+            const levels = Math.ceil(Math.log2(binaryTreeData.length + 1));
+            let html = '<div class="tree-container">';
+            let index = 0;
+
+            for (let level = 0; level < levels && index < binaryTreeData.length; level++) {
+                const nodesInLevel = Math.pow(2, level);
+                html += '<div class="tree-level">';
+                
+                for (let i = 0; i < nodesInLevel && index < binaryTreeData.length; i++) {
+                    html += `<div class="tree-node">${binaryTreeData[index]}</div>`;
+                    index++;
+                }
+                
+                html += '</div>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderBinaryTreeInfo(container) {
+            container.innerHTML = `
+                <h4>About Binary Search Tree</h4>
+                <p>
+                    A binary search tree (BST) is a tree data structure where each node has at most two children. 
+                    For each node, all left descendants are less than the node, and all right descendants are greater.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Search (Avg)</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Insert (Avg)</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Delete (Avg)</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Worst Case</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ BINARY SEARCH ============
+        function renderBinarySearchControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🔍 What is Binary Search?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Searches a SORTED list by repeatedly cutting the search area in half. Much faster than checking every item!
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Dictionary lookups, phone books, finding a name in alphabetical list, database searches.
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="generateSortedArray()">Generate Sorted Array</button>
+                <div class="input-group">
+                    <input type="number" id="searchValue" placeholder="Search Value" min="1" max="100">
+                    <button class="btn btn-secondary" onclick="performBinarySearch()">Binary Search</button>
+                </div>
+                <div class="speed-control">
+                    <label>Speed:</label>
+                    <input type="range" min="100" max="2000" value="500" step="100" 
+                           oninput="animationSpeed = 2100 - this.value">
+                </div>
+            `;
+        }
+
+        function initializeBinarySearchArray() {
+            generateSortedArray();
+        }
+
+        function generateSortedArray() {
+            arrayData = Array.from({length: 15}, () => Math.floor(Math.random() * 100) + 1);
+            arrayData.sort((a, b) => a - b);
+            visualizeArray();
+            showStatus('Generated sorted array for binary search');
+        }
+
+        async function performBinarySearch() {
+            if (isAnimating) return;
+            const target = parseInt(document.getElementById('searchValue').value);
+            
+            if (!target || target < 1 || target > 100) {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+                return;
+            }
+
+            isAnimating = true;
+            showStatus(`Searching for ${target}...`);
+
+            let left = 0;
+            let right = arrayData.length - 1;
+            let found = false;
+
+            while (left <= right) {
+                const mid = Math.floor((left + right) / 2);
+                
+                // Highlight search range
+                const searchRange = Array.from({length: right - left + 1}, (_, i) => left + i);
+                visualizeArray(searchRange, []);
+                await sleep(animationSpeed);
+
+                // Highlight middle element
+                visualizeArray([mid], []);
+                await sleep(animationSpeed);
+
+                if (arrayData[mid] === target) {
+                    visualizeArray([], [mid]);
+                    showStatus(`Found ${target} at index ${mid}!`);
+                    found = true;
+                    break;
+                } else if (arrayData[mid] < target) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+
+            if (!found) {
+                visualizeArray();
+                showStatus(`${target} not found in array`);
+            }
+
+            isAnimating = false;
+        }
+
+        function renderBinarySearchInfo(container) {
+            container.innerHTML = `
+                <h4>About Binary Search</h4>
+                <p>
+                    Binary search is an efficient algorithm for finding an item in a sorted list. 
+                    It works by repeatedly dividing the search interval in half, eliminating half of the 
+                    remaining elements in each step.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Time Complexity</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Space Complexity</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Prerequisite</div>
+                        <div class="complexity-value">Sorted Array</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Comparisons</div>
+                        <div class="complexity-value">~log₂(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ HASH TABLE ============
+        function renderHashTableControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🔑 What is a Hash Table?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Stores key-value pairs. Uses a hash function to instantly find where each key is stored. Super fast lookups!
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Password storage, caches (like browser cache), Python dictionaries, phone contacts.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoHashTable()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="hashKey" placeholder="Key" maxlength="20">
+                    <input type="text" id="hashValue" placeholder="Value" maxlength="30">
+                    <button class="btn btn-primary" onclick="insertHash()">Insert</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="searchKey" placeholder="Search Key">
+                    <button class="btn btn-secondary" onclick="searchHash()">Search</button>
+                </div>
+                <button class="btn btn-secondary" onclick="deleteHashKey()">Delete Key</button>
+                <button class="btn btn-danger" onclick="clearHash()">Clear All</button>
+            `;
+        }
+
+        function insertHash() {
+            const key = document.getElementById('hashKey').value.trim();
+            const value = document.getElementById('hashValue').value.trim();
+            
+            if (!key || !value) {
+                showStatus('Please enter both key and value', 'warning');
+                return;
+            }
+
+            updateStepExplanation(`Computing hash for key "${key}"...`);
+            const hash = simpleHash(key);
+            updateStepExplanation(`Hash computed: ${hash}. Storing "${key}": "${value}" at index ${hash}`);
+            
+            hashTableData[key] = { value, hash };
+            visualizeHashTable();
+            showStatus(`Inserted "${key}": "${value}"`);
+            
+            document.getElementById('hashKey').value = '';
+            document.getElementById('hashValue').value = '';
+        }
+
+        function searchHash() {
+            const key = document.getElementById('searchKey').value.trim();
+            if (!key) {
+                showStatus('Please enter a key to search', 'warning');
+                return;
+            }
+
+            updateStepExplanation(`Searching for key "${key}"...`);
+            if (hashTableData[key]) {
+                updateStepExplanation(`Found! "${key}" = "${hashTableData[key].value}" (hash: ${hashTableData[key].hash})`);
+                showStatus(`Found: "${key}" = "${hashTableData[key].value}"`);
+            } else {
+                updateStepExplanation(`Key "${key}" not found in hash table`);
+                showStatus(`Key "${key}" not found`, 'warning');
+            }
+        }
+
+        function deleteHashKey() {
+            const key = document.getElementById('searchKey').value.trim();
+            if (!key) {
+                showStatus('Please enter a key to delete', 'warning');
+                return;
+            }
+
+            if (hashTableData[key]) {
+                updateStepExplanation(`Deleting key "${key}" with hash ${hashTableData[key].hash}`);
+                delete hashTableData[key];
+                visualizeHashTable();
+                showStatus(`Deleted "${key}"`);
+                document.getElementById('searchKey').value = '';
+            } else {
+                showStatus(`Key "${key}" not found`, 'warning');
+            }
+        }
+
+        function clearHash() {
+            hashTableData = {};
+            visualizeHashTable();
+            showStatus('Hash table cleared');
+            updateStepExplanation('Hash table is empty. Insert key-value pairs to begin.');
+        }
+
+        function simpleHash(key) {
+            let hash = 0;
+            for (let i = 0; i < key.length; i++) {
+                hash = (hash + key.charCodeAt(i) * (i + 1)) % 10;
+            }
+            return hash;
+        }
+
+        function visualizeHashTable() {
+            const container = document.getElementById('visualizationArea');
+            const keys = Object.keys(hashTableData);
+            
+            if (keys.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Hash table is empty. Insert key-value pairs!</div>';
+                return;
+            }
+
+            // Group by hash value
+            const buckets = {};
+            keys.forEach(key => {
+                const hash = hashTableData[key].hash;
+                if (!buckets[hash]) buckets[hash] = [];
+                buckets[hash].push(key);
+            });
+
+            let html = '<div style="display: flex; flex-direction: column; gap: 1rem;">';
+            
+            for (let i = 0; i < 10; i++) {
+                const items = buckets[i] || [];
+                html += `
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="background: var(--bg-dark); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 4px; min-width: 60px; text-align: center; color: var(--primary); font-weight: 600;">
+                            [${i}]
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            ${items.map(key => `
+                                <div style="background: var(--bg-dark); border: 1px solid var(--primary); padding: 0.75rem 1rem; border-radius: 4px;">
+                                    <div style="color: var(--primary); font-weight: 600; margin-bottom: 0.25rem;">${key}</div>
+                                    <div style="color: var(--text-secondary); font-size: 0.875rem;">${hashTableData[key].value}</div>
+                                </div>
+                            `).join('')}
+                            ${items.length === 0 ? '<div style="color: var(--text-secondary); font-style: italic; padding: 0.5rem;">Empty</div>' : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderHashTableInfo(container) {
+            container.innerHTML = `
+                <h4>About Hash Table</h4>
+                <p>
+                    A hash table uses a hash function to map keys to array indices for fast lookups. 
+                    Collisions occur when different keys hash to the same index (handled by chaining here).
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Insert (Avg)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Search (Avg)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Delete (Avg)</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Worst Case</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ HEAP ============
+        function renderHeapControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">⛰️ What is a Min/Max Heap?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        A binary tree where the top is always the smallest (min heap) or largest (max heap). Great for finding min/max quickly!
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Priority queues (hospital ER), task scheduling, finding top 10 items, Dijkstra's algorithm.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoHeap()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="heapValue" placeholder="Value" min="1" max="100">
+                    <button class="btn btn-primary" onclick="insertHeap()">Insert</button>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-secondary" onclick="extractHeap()">Extract ${heapType === 'max' ? 'Max' : 'Min'}</button>
+                    <button class="btn btn-secondary" onclick="toggleHeapType()">Switch to ${heapType === 'max' ? 'Min' : 'Max'} Heap</button>
+                </div>
+                <button class="btn btn-danger" onclick="clearHeap()">Clear</button>
+                <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+                    Current: ${heapType === 'max' ? 'Max' : 'Min'} Heap (${heapType === 'max' ? 'largest' : 'smallest'} at top)
+                </div>
+            `;
+        }
+
+        function insertHeap() {
+            const value = parseInt(document.getElementById('heapValue').value);
+            if (!value || value < 1 || value > 100) {
+                showStatus('Please enter a value between 1 and 100', 'warning');
+                return;
+            }
+
+            updateStepExplanation(`Inserting ${value} into ${heapType} heap...`);
+            heapData.push(value);
+            heapifyUp(heapData.length - 1);
+            visualizeHeap();
+            showStatus(`Inserted ${value} into ${heapType} heap`);
+            updateStepExplanation(`Heap property maintained: ${heapType === 'max' ? 'parent ≥ children' : 'parent ≤ children'}`);
+            document.getElementById('heapValue').value = '';
+        }
+
+        function extractHeap() {
+            if (heapData.length === 0) {
+                showStatus('Heap is empty!', 'warning');
+                return;
+            }
+
+            const extracted = heapData[0];
+            updateStepExplanation(`Extracting ${heapType === 'max' ? 'maximum' : 'minimum'} element: ${extracted}`);
+            
+            heapData[0] = heapData[heapData.length - 1];
+            heapData.pop();
+            
+            if (heapData.length > 0) {
+                heapifyDown(0);
+                updateStepExplanation(`Heap restructured. New ${heapType === 'max' ? 'max' : 'min'}: ${heapData[0]}`);
+            } else {
+                updateStepExplanation('Heap is now empty');
+            }
+            
+            visualizeHeap();
+            showStatus(`Extracted ${extracted} from ${heapType} heap`);
+        }
+
+        function toggleHeapType() {
+            heapType = heapType === 'max' ? 'min' : 'max';
+            
+            // Rebuild heap with new type
+            const temp = [...heapData];
+            heapData = [];
+            temp.forEach(val => {
+                heapData.push(val);
+                heapifyUp(heapData.length - 1);
+            });
+            
+            visualizeHeap();
+            renderHeapControls(document.getElementById('controlsArea'));
+            showStatus(`Switched to ${heapType} heap`);
+            updateStepExplanation(`Converted to ${heapType} heap: ${heapType === 'max' ? 'largest' : 'smallest'} element now at top`);
+        }
+
+        function clearHeap() {
+            heapData = [];
+            visualizeHeap();
+            showStatus('Heap cleared');
+            updateStepExplanation('Heap is empty. Insert values to build heap structure.');
+        }
+
+        function heapifyUp(index) {
+            if (index === 0) return;
+            
+            const parentIndex = Math.floor((index - 1) / 2);
+            const shouldSwap = heapType === 'max' 
+                ? heapData[index] > heapData[parentIndex]
+                : heapData[index] < heapData[parentIndex];
+            
+            if (shouldSwap) {
+                [heapData[index], heapData[parentIndex]] = [heapData[parentIndex], heapData[index]];
+                heapifyUp(parentIndex);
+            }
+        }
+
+        function heapifyDown(index) {
+            const leftChild = 2 * index + 1;
+            const rightChild = 2 * index + 2;
+            let targetIndex = index;
+            
+            if (leftChild < heapData.length) {
+                const shouldSwap = heapType === 'max'
+                    ? heapData[leftChild] > heapData[targetIndex]
+                    : heapData[leftChild] < heapData[targetIndex];
+                if (shouldSwap) targetIndex = leftChild;
+            }
+            
+            if (rightChild < heapData.length) {
+                const shouldSwap = heapType === 'max'
+                    ? heapData[rightChild] > heapData[targetIndex]
+                    : heapData[rightChild] < heapData[targetIndex];
+                if (shouldSwap) targetIndex = rightChild;
+            }
+            
+            if (targetIndex !== index) {
+                [heapData[index], heapData[targetIndex]] = [heapData[targetIndex], heapData[index]];
+                heapifyDown(targetIndex);
+            }
+        }
+
+        function visualizeHeap() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (heapData.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Heap is empty. Insert values to build heap!</div>';
+                return;
+            }
+
+            let html = '<div style="display: flex; flex-direction: column; align-items: center; gap: 2rem; padding: 2rem;">';
+            
+            // Calculate levels
+            const levels = Math.ceil(Math.log2(heapData.length + 1));
+            let index = 0;
+            
+            for (let level = 0; level < levels && index < heapData.length; level++) {
+                const nodesInLevel = Math.pow(2, level);
+                html += '<div style="display: flex; gap: 2rem; justify-content: center;">';
+                
+                for (let i = 0; i < nodesInLevel && index < heapData.length; i++) {
+                    const isRoot = index === 0;
+                    html += `
+                        <div style="background: ${isRoot ? 'var(--primary)' : 'var(--bg-dark)'}; 
+                                    border: 2px solid var(--primary); 
+                                    color: ${isRoot ? 'var(--bg-dark)' : 'var(--primary)'}; 
+                                    border-radius: 50%; 
+                                    width: 50px; 
+                                    height: 50px; 
+                                    display: flex; 
+                                    align-items: center; 
+                                    justify-content: center; 
+                                    font-weight: 600; 
+                                    font-size: 1.1rem;">
+                            ${heapData[index]}
+                        </div>
+                    `;
+                    index++;
+                }
+                
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderHeapInfo(container) {
+            container.innerHTML = `
+                <h4>About Min/Max Heap</h4>
+                <p>
+                    A heap is a complete binary tree where each parent node is greater than (max heap) or 
+                    less than (min heap) its children. Commonly used for priority queues and heap sort.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">Insert</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Extract Min/Max</div>
+                        <div class="complexity-value">O(log n)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Peek Min/Max</div>
+                        <div class="complexity-value">O(1)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">Build Heap</div>
+                        <div class="complexity-value">O(n)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ GRAPH ============
+        function renderGraphControls(container) {
+            container.innerHTML = `
+                <div style="background: rgba(0, 217, 255, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem;">🕸️ What is a Graph?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.5rem;">
+                        Nodes (circles) connected by edges (arrows). DFS explores deep first, BFS explores neighbors first.
+                    </p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                        <strong>Real-world examples:</strong> Social networks (friends), Google Maps (roads), web pages (links), recommendation systems.
+                    </p>
+                    <button class="btn btn-primary" onclick="demoGraph()" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.5rem 1rem;">
+                        🎬 Quick Demo
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="nodeName" placeholder="Node Name" maxlength="10">
+                    <button class="btn btn-primary" onclick="addNode()">Add Node</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="edgeFrom" placeholder="From" maxlength="10">
+                    <input type="text" id="edgeTo" placeholder="To" maxlength="10">
+                    <button class="btn btn-secondary" onclick="addEdge()">Add Edge</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="traverseStart" placeholder="Start Node">
+                    <button class="btn btn-secondary" onclick="performDFS()">DFS</button>
+                    <button class="btn btn-secondary" onclick="performBFS()">BFS</button>
+                </div>
+                <button class="btn btn-danger" onclick="clearGraph()">Clear</button>
+            `;
+        }
+
+        function addNode() {
+            const name = document.getElementById('nodeName').value.trim().toUpperCase();
+            if (!name) {
+                showStatus('Please enter a node name', 'warning');
+                return;
+            }
+
+            if (graphData.nodes.includes(name)) {
+                showStatus(`Node ${name} already exists`, 'warning');
+                return;
+            }
+
+            graphData.nodes.push(name);
+            visualizeGraph();
+            showStatus(`Added node ${name}`);
+            updateStepExplanation(`Node ${name} added to graph. Total nodes: ${graphData.nodes.length}`);
+            document.getElementById('nodeName').value = '';
+        }
+
+        function addEdge() {
+            const from = document.getElementById('edgeFrom').value.trim().toUpperCase();
+            const to = document.getElementById('edgeTo').value.trim().toUpperCase();
+            
+            if (!from || !to) {
+                showStatus('Please enter both nodes', 'warning');
+                return;
+            }
+
+            if (!graphData.nodes.includes(from) || !graphData.nodes.includes(to)) {
+                showStatus('Both nodes must exist in the graph', 'warning');
+                return;
+            }
+
+            if (graphData.edges.some(e => e.from === from && e.to === to)) {
+                showStatus('Edge already exists', 'warning');
+                return;
+            }
+
+            graphData.edges.push({ from, to });
+            visualizeGraph();
+            showStatus(`Added edge: ${from} → ${to}`);
+            updateStepExplanation(`Edge created from ${from} to ${to}. Total edges: ${graphData.edges.length}`);
+            document.getElementById('edgeFrom').value = '';
+            document.getElementById('edgeTo').value = '';
+        }
+
+        async function performDFS() {
+            const start = document.getElementById('traverseStart').value.trim().toUpperCase();
+            if (!start || !graphData.nodes.includes(start)) {
+                showStatus('Please enter a valid start node', 'warning');
+                return;
+            }
+
+            updateStepExplanation('Starting Depth-First Search (DFS)...');
+            const visited = new Set();
+            const result = [];
+
+            async function dfs(node) {
+                if (visited.has(node)) return;
+                
+                visited.add(node);
+                result.push(node);
+                updateStepExplanation(`Visiting node ${node}. Visited so far: ${result.join(' → ')}`);
+                await sleep(500);
+
+                const neighbors = graphData.edges
+                    .filter(e => e.from === node)
+                    .map(e => e.to);
+
+                for (const neighbor of neighbors) {
+                    await dfs(neighbor);
+                }
+            }
+
+            await dfs(start);
+            showStatus(`DFS Complete: ${result.join(' → ')}`);
+            updateStepExplanation(`DFS traversal complete! Order: ${result.join(' → ')}`);
+        }
+
+        async function performBFS() {
+            const start = document.getElementById('traverseStart').value.trim().toUpperCase();
+            if (!start || !graphData.nodes.includes(start)) {
+                showStatus('Please enter a valid start node', 'warning');
+                return;
+            }
+
+            updateStepExplanation('Starting Breadth-First Search (BFS)...');
+            const visited = new Set([start]);
+            const queue = [start];
+            const result = [];
+
+            while (queue.length > 0) {
+                const node = queue.shift();
+                result.push(node);
+                updateStepExplanation(`Visiting node ${node}. Queue: [${queue.join(', ')}]. Visited: ${result.join(' → ')}`);
+                await sleep(500);
+
+                const neighbors = graphData.edges
+                    .filter(e => e.from === node)
+                    .map(e => e.to);
+
+                for (const neighbor of neighbors) {
+                    if (!visited.has(neighbor)) {
+                        visited.add(neighbor);
+                        queue.push(neighbor);
+                    }
+                }
+            }
+
+            showStatus(`BFS Complete: ${result.join(' → ')}`);
+            updateStepExplanation(`BFS traversal complete! Order: ${result.join(' → ')}`);
+        }
+
+        function clearGraph() {
+            graphData = { nodes: [], edges: [] };
+            visualizeGraph();
+            showStatus('Graph cleared');
+            updateStepExplanation('Graph is empty. Add nodes and edges to build a graph!');
+        }
+
+        function visualizeGraph() {
+            const container = document.getElementById('visualizationArea');
+            
+            if (graphData.nodes.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary);">Graph is empty. Add nodes and edges!</div>';
+                return;
+            }
+
+            let html = '<div style="padding: 2rem;">';
+            
+            // Show nodes
+            html += '<div style="margin-bottom: 2rem;"><h4 style="color: var(--primary); margin-bottom: 1rem;">Nodes:</h4><div style="display: flex; gap: 1rem; flex-wrap: wrap;">';
+            graphData.nodes.forEach(node => {
+                html += `
+                    <div style="background: var(--bg-dark); border: 2px solid var(--primary); color: var(--primary); padding: 1rem; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.1rem;">
+                        ${node}
+                    </div>
+                `;
+            });
+            html += '</div></div>';
+            
+            // Show edges
+            html += '<div><h4 style="color: var(--primary); margin-bottom: 1rem;">Edges:</h4>';
+            if (graphData.edges.length === 0) {
+                html += '<div style="color: var(--text-secondary); font-style: italic;">No edges yet</div>';
+            } else {
+                html += '<div style="display: flex; gap: 1rem; flex-wrap: wrap;">';
+                graphData.edges.forEach(edge => {
+                    html += `
+                        <div style="background: var(--bg-dark); border: 1px solid var(--border); padding: 0.75rem 1rem; border-radius: 4px; color: var(--text-primary);">
+                            ${edge.from} → ${edge.to}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            html += '</div></div>';
+            
+            container.innerHTML = html;
+        }
+
+        function renderGraphInfo(container) {
+            container.innerHTML = `
+                <h4>About Graph (DFS/BFS)</h4>
+                <p>
+                    A graph consists of nodes (vertices) connected by edges. DFS explores as deep as possible 
+                    before backtracking. BFS explores all neighbors at current depth before going deeper.
+                </p>
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-label">DFS Time</div>
+                        <div class="complexity-value">O(V + E)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">BFS Time</div>
+                        <div class="complexity-value">O(V + E)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">DFS Space</div>
+                        <div class="complexity-value">O(V)</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-label">BFS Space</div>
+                        <div class="complexity-value">O(V)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ DEMO FUNCTIONS ============
+        async function demoStack() {
+            clearStack();
+            updateStepExplanation('Starting Stack Demo: adding values 10, 20, 30...');
+            
+            const values = [10, 20, 30];
+            for (const val of values) {
+                stackData.push(val);
+                visualizeStack();
+                showStatus(`Pushed ${val} onto stack`);
+                updateStepExplanation(`Pushed ${val}. Stack now has ${stackData.length} items. Top = ${val}`);
+                await sleep(800);
+            }
+            
+            await sleep(1000);
+            updateStepExplanation('Now popping items (LIFO - Last In First Out)...');
+            await sleep(1000);
+            
+            while (stackData.length > 0) {
+                const val = stackData.pop();
+                visualizeStack();
+                showStatus(`Popped ${val} from stack`);
+                updateStepExplanation(`Popped ${val}. ${stackData.length} items remaining`);
+                await sleep(800);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Notice: Last In (30) was First Out');
+        }
+
+        async function demoQueue() {
+            clearQueue();
+            updateStepExplanation('Starting Queue Demo: enqueuing 5, 10, 15...');
+            
+            const values = [5, 10, 15];
+            for (const val of values) {
+                queueData.push(val);
+                visualizeQueue();
+                showStatus(`Enqueued ${val}`);
+                updateStepExplanation(`Enqueued ${val}. Queue has ${queueData.length} items. Front = ${queueData[0]}`);
+                await sleep(800);
+            }
+            
+            await sleep(1000);
+            updateStepExplanation('Now dequeuing items (FIFO - First In First Out)...');
+            await sleep(1000);
+            
+            while (queueData.length > 0) {
+                const val = queueData.shift();
+                visualizeQueue();
+                showStatus(`Dequeued ${val}`);
+                updateStepExplanation(`Dequeued ${val}. ${queueData.length} items remaining`);
+                await sleep(800);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Notice: First In (5) was First Out');
+        }
+
+        async function demoLinkedList() {
+            clearList();
+            updateStepExplanation('Starting Linked List Demo: adding nodes...');
+            
+            const values = [15, 30, 45, 60];
+            for (const val of values) {
+                linkedListData.push(val);
+                visualizeLinkedList();
+                showStatus(`Added ${val} to list`);
+                updateStepExplanation(`Added node with value ${val}. List length: ${linkedListData.length}`);
+                await sleep(800);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Each node points to the next in the chain');
+        }
+
+        async function demoBinaryTree() {
+            clearTree();
+            updateStepExplanation('Starting Binary Tree Demo: inserting values...');
+            
+            const values = [50, 30, 70, 20, 40, 60, 80];
+            for (const val of values) {
+                binaryTreeData.push(val);
+                binaryTreeData.sort((a, b) => a - b);
+                visualizeBinaryTree();
+                showStatus(`Inserted ${val} into tree`);
+                updateStepExplanation(`Inserted ${val}. Tree follows BST rule: left < parent < right`);
+                await sleep(1000);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Values organized in searchable tree structure');
+        }
+
+        async function demoHashTable() {
+            clearHash();
+            updateStepExplanation('Starting Hash Table Demo: inserting key-value pairs...');
+            
+            const pairs = [
+                {key: 'apple', value: 'red'},
+                {key: 'banana', value: 'yellow'},
+                {key: 'grape', value: 'purple'}
+            ];
+            
+            for (const {key, value} of pairs) {
+                const hash = simpleHash(key);
+                hashTableData[key] = { value, hash };
+                visualizeHashTable();
+                showStatus(`Inserted "${key}": "${value}"`);
+                updateStepExplanation(`Hash("${key}") = ${hash}. Stored "${key}": "${value}" at index ${hash}`);
+                await sleep(1500);
+            }
+            
+            updateStepExplanation('✅ Demo complete! O(1) average lookup time for any key');
+        }
+
+        async function demoHeap() {
+            clearHeap();
+            heapType = 'max';
+            renderHeapControls(document.getElementById('controlsArea'));
+            updateStepExplanation('Starting Max Heap Demo: inserting values...');
+            
+            const values = [20, 45, 15, 50, 30];
+            for (const val of values) {
+                heapData.push(val);
+                heapifyUp(heapData.length - 1);
+                visualizeHeap();
+                showStatus(`Inserted ${val} into max heap`);
+                updateStepExplanation(`Inserted ${val}. Max heap property: parent ≥ children. Top = ${heapData[0]}`);
+                await sleep(1200);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Maximum element always at the top');
+        }
+
+        async function demoGraph() {
+            clearGraph();
+            updateStepExplanation('Starting Graph Demo: building a simple graph...');
+            
+            // Add nodes
+            const nodes = ['A', 'B', 'C', 'D'];
+            for (const node of nodes) {
+                graphData.nodes.push(node);
+                visualizeGraph();
+                showStatus(`Added node ${node}`);
+                updateStepExplanation(`Added node ${node}. Total nodes: ${graphData.nodes.length}`);
+                await sleep(600);
+            }
+            
+            await sleep(500);
+            updateStepExplanation('Now connecting nodes with edges...');
+            await sleep(500);
+            
+            // Add edges
+            const edges = [
+                {from: 'A', to: 'B'},
+                {from: 'A', to: 'C'},
+                {from: 'B', to: 'D'},
+                {from: 'C', to: 'D'}
+            ];
+            
+            for (const edge of edges) {
+                graphData.edges.push(edge);
+                visualizeGraph();
+                showStatus(`Connected ${edge.from} → ${edge.to}`);
+                updateStepExplanation(`Edge: ${edge.from} → ${edge.to}. Total edges: ${graphData.edges.length}`);
+                await sleep(800);
+            }
+            
+            updateStepExplanation('✅ Demo complete! Try running DFS or BFS from node A');
+        }
+
+        // ============ UTILITY FUNCTIONS ============
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.style.borderLeftColor = type === 'warning' ? 'var(--warning)' : 'var(--primary)';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function quickDemoDS(structure) {
+            if (isAnimating) {
+                showStatus('Please wait for current operation to finish', 'warning');
+                return;
+            }
+
+            // Switch to the selected structure
+            document.querySelectorAll('.ds-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.structure === structure) {
+                    item.classList.add('active');
+                }
+            });
+            
+            currentStructure = structure;
+            renderStructure(structure);
+
+            // Wait a moment for rendering
+            await sleep(500);
+
+            // Run structure-specific demo
+            switch(structure) {
+                case 'array':
+                    updateStepExplanation('Quick Demo: Generating random array...');
+                    generateRandomArray();
+                    await sleep(800);
+                    updateStepExplanation('Quick Demo: Running Bubble Sort...');
+                    await bubbleSort();
+                    break;
+
+                case 'stack':
+                    updateStepExplanation('Quick Demo: Pushing values onto stack...');
+                    for (let val of [10, 25, 42, 33, 18]) {
+                        stackData.push(val);
+                        visualizeStack();
+                        updateStepExplanation(`Pushed ${val} onto stack`);
+                        await sleep(400);
+                    }
+                    await sleep(600);
+                    updateStepExplanation('Quick Demo: Popping values from stack...');
+                    for (let i = 0; i < 2; i++) {
+                        const val = stackData.pop();
+                        visualizeStack();
+                        updateStepExplanation(`Popped ${val} from stack`);
+                        await sleep(400);
+                    }
+                    break;
+
+                case 'queue':
+                    updateStepExplanation('Quick Demo: Enqueuing values...');
+                    for (let val of [15, 30, 45, 60, 75]) {
+                        queueData.push(val);
+                        visualizeQueue();
+                        updateStepExplanation(`Enqueued ${val}`);
+                        await sleep(400);
+                    }
+                    await sleep(600);
+                    updateStepExplanation('Quick Demo: Dequeuing values...');
+                    for (let i = 0; i < 2; i++) {
+                        const val = queueData.shift();
+                        visualizeQueue();
+                        updateStepExplanation(`Dequeued ${val}`);
+                        await sleep(400);
+                    }
+                    break;
+
+                case 'linkedlist':
+                    updateStepExplanation('Quick Demo: Building linked list...');
+                    for (let val of [12, 25, 38, 51, 64]) {
+                        linkedListData.push(val);
+                        visualizeLinkedList();
+                        updateStepExplanation(`Added ${val} to list`);
+                        await sleep(400);
+                    }
+                    break;
+
+                case 'binarytree':
+                    updateStepExplanation('Quick Demo: Building binary tree...');
+                    for (let val of [50, 30, 70, 20, 40, 60, 80]) {
+                        binaryTreeData.push(val);
+                        binaryTreeData.sort((a, b) => a - b);
+                        visualizeBinaryTree();
+                        updateStepExplanation(`Inserted ${val} into tree`);
+                        await sleep(500);
+                    }
+                    break;
+
+                case 'binarysearch':
+                    updateStepExplanation('Quick Demo: Performing binary search...');
+                    generateSortedArray();
+                    await sleep(800);
+                    const target = arrayData[Math.floor(arrayData.length / 2)];
+                    document.getElementById('searchValue').value = target;
+                    await sleep(400);
+                    await performBinarySearch();
+                    break;
+
+                case 'hashtable':
+                    updateStepExplanation('Quick Demo: Inserting into hash table...');
+                    const pairs = [['apple', 'red'], ['banana', 'yellow'], ['grape', 'purple'], ['orange', 'orange']];
+                    for (let [key, value] of pairs) {
+                        const hash = simpleHash(key);
+                        hashTableData[key] = { value, hash };
+                        visualizeHashTable();
+                        updateStepExplanation(`Inserted "${key}": "${value}" at hash ${hash}`);
+                        await sleep(600);
+                    }
+                    break;
+
+                case 'heap':
+                    updateStepExplanation('Quick Demo: Building max heap...');
+                    for (let val of [15, 30, 45, 10, 50, 25, 35]) {
+                        heapData.push(val);
+                        heapifyUp(heapData.length - 1);
+                        visualizeHeap();
+                        updateStepExplanation(`Inserted ${val} into heap`);
+                        await sleep(500);
+                    }
+                    break;
+
+                case 'graph':
+                    updateStepExplanation('Quick Demo: Building graph...');
+                    const nodes = ['A', 'B', 'C', 'D'];
+                    for (let node of nodes) {
+                        graphData.nodes.push(node);
+                        visualizeGraph();
+                        updateStepExplanation(`Added node ${node}`);
+                        await sleep(400);
+                    }
+                    await sleep(400);
+                    const edges = [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D']];
+                    for (let [from, to] of edges) {
+                        graphData.edges.push({ from, to });
+                        visualizeGraph();
+                        updateStepExplanation(`Added edge ${from} → ${to}`);
+                        await sleep(500);
+                    }
+                    break;
+            }
+
+            updateStepExplanation('✅ Quick demo complete! Try the controls above to explore more.');
+            showStatus('Quick demo complete!');
+        }
+    </script>
+</body>
+</html>

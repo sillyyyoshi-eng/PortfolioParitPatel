@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wait Time Report Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --ink:#1c211d;
+    --paper:#f6f5f0;
+    --panel:#ffffff;
+    --line:#dcd9cd;
+    --green:#3c5a41;
+    --green-deep:#28392c;
+    --amber:#c17f2e;
+    --amber-soft:#f2e2c8;
+    --muted:#6d7268;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @font-face{
+    font-family:'IBM Plex Sans';
+    src:local('Segoe UI');
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 42px;
+    background-attachment:local;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:48px 28px 90px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 6px;
+  }
+  h1{
+    font-size:30px;
+    line-height:1.15;
+    margin:0;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .clockface{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    text-align:right;
+    line-height:1.5;
+  }
+  .clockface b{color:var(--ink);}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:28px;
+    margin-bottom:24px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.02);
+  }
+  .panel h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    font-family:var(--mono);
+    color:var(--green-deep);
+    margin:0 0 4px;
+  }
+  .panel p.desc{
+    color:var(--muted);
+    font-size:14px;
+    margin:0 0 20px;
+    max-width:60ch;
+  }
+
+  #dropzone{
+    border:2px dashed #b9b3a0;
+    border-radius:2px;
+    padding:38px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    background:repeating-linear-gradient(135deg, transparent, transparent 10px, rgba(60,90,65,0.025) 10px, rgba(60,90,65,0.025) 20px);
+  }
+  #dropzone:hover, #dropzone.drag{
+    border-color:var(--green);
+    background-color:rgba(60,90,65,0.05);
+  }
+  #dropzone .icon{
+    font-family:var(--mono);
+    font-size:26px;
+    color:var(--green);
+    margin-bottom:10px;
+    letter-spacing:.2em;
+  }
+  #dropzone .primary{
+    font-weight:600;
+    font-size:15px;
+    margin-bottom:4px;
+  }
+  #dropzone .secondary{
+    font-size:12.5px;
+    color:var(--muted);
+    font-family:var(--mono);
+  }
+  #fileInput{display:none;}
+
+  .filebar{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:16px;
+    padding:10px 14px;
+    background:var(--amber-soft);
+    border:1px solid #e0c99a;
+    border-radius:2px;
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
+  .filebar.show{display:flex;}
+  .filebar .name{color:var(--green-deep);font-weight:600;}
+  .filebar button{
+    background:none;border:none;color:var(--muted);
+    text-decoration:underline;cursor:pointer;font-family:var(--mono);font-size:12px;
+  }
+
+  .status{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:14px;
+    min-height:16px;
+  }
+  .status.error{color:#a8402f;}
+  .status.ok{color:var(--green);}
+
+  #resultsPanel{display:none;}
+
+  .summary-row{
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:24px;
+    font-weight:700;
+    color:var(--green-deep);
+    line-height:1;
+  }
+  .stat .lbl{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    margin-top:5px;
+  }
+
+  .table-scroll{
+    overflow-x:auto;
+    border:1px solid var(--line);
+  }
+  table.pivot{
+    border-collapse:collapse;
+    width:100%;
+    font-family:var(--mono);
+    font-size:12.5px;
+    min-width:820px;
+  }
+  table.pivot th, table.pivot td{
+    padding:9px 10px;
+    text-align:right;
+    border-bottom:1px solid var(--line);
+    border-right:1px solid var(--line);
+    white-space:nowrap;
+  }
+  table.pivot th{
+    background:var(--green-deep);
+    color:#f1efe6;
+    font-weight:600;
+    text-align:right;
+    position:sticky;
+    top:0;
+  }
+  table.pivot th:first-child, table.pivot td.rowhead{
+    text-align:left;
+    background:#eee9da;
+    color:var(--ink);
+    font-weight:700;
+    position:sticky;
+    left:0;
+  }
+  table.pivot th:first-child{background:var(--ink);color:#fff;}
+  table.pivot tr:nth-child(even) td{background:rgba(60,90,65,0.035);}
+  table.pivot tr:nth-child(even) td.rowhead{background:#e5dfcd;}
+  table.pivot td.empty{color:#c8c3b4;}
+  table.pivot td.hi{color:#a8402f;font-weight:700;}
+
+  .legend{
+    display:flex;
+    gap:18px;
+    margin-top:12px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+    flex-wrap:wrap;
+  }
+  .legend span.sw{display:inline-block;width:9px;height:9px;background:#a8402f;margin-right:5px;border-radius:1px;}
+
+  .actions{
+    display:flex;
+    gap:12px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  button.btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.03em;
+    padding:12px 20px;
+    border-radius:2px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  button.btn:hover{background:var(--green-deep);}
+  button.btn:active{transform:translateY(1px);}
+  button.btn.secondary{
+    background:transparent;
+    color:var(--ink);
+    border-color:#b9b3a0;
+  }
+  button.btn.secondary:hover{border-color:var(--ink);}
+
+  footer{
+    margin-top:40px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  @media (max-width:600px){
+    h1{font-size:23px;}
+    .panel{padding:20px;}
+    .clockface{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Front Desk &rarr; POS / Demo Store</p>
+      <h1>Wait Time Report Generator</h1>
+    </div>
+    <div class="clockface">
+      ID scan &rarr; name selected<br>
+      <b>avg_wait_minutes</b> by day &times; hour
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>01 &mdash; Load Source Report</h2>
+    <p class="desc">Drop in the daily export ("Customer Wait Time by Hour by Day"). It needs the columns <b>date, day_of_week, hour, hour_label, avg_wait_minutes, transaction_count</b> &mdash; same as the Treez wait time pull.</p>
+
+    <div id="dropzone">
+      <div class="icon">&#8595;</div>
+      <div class="primary">Drop the .xlsx here, or click to browse</div>
+      <div class="secondary">accepts .xlsx / .xls / .csv</div>
+    </div>
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+
+    <div class="filebar" id="filebar">
+      <span class="name" id="filename"></span>
+      <button id="clearFile">remove</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="panel" id="resultsPanel">
+    <h2>02 &mdash; Average Wait, By Day &times; Hour</h2>
+    <p class="desc">Simple mean of <b>avg_wait_minutes</b> across every date matching that weekday and hour &mdash; not weighted by transaction volume. Matches the "Average Wait" tab format.</p>
+
+    <div class="summary-row" id="summaryRow"></div>
+
+    <div class="table-scroll">
+      <table class="pivot" id="pivotTable"></table>
+    </div>
+
+    <div class="legend"><span class="sw"></span> 3.00+ min average (slow hour, worth a look)</div>
+
+    <div class="actions">
+      <button class="btn" id="downloadBtn">Download June 2026 Average Wait Time by Hour.xlsx</button>
+      <button class="btn secondary" id="downloadCsv">Download pivot as CSV</button>
+    </div>
+  </div>
+
+  <footer>built for Demo Store &middot; runs entirely in your browser, nothing is uploaded anywhere</footer>
+</div>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const HOURS = [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+const HOUR_LABELS = {7:'7am',8:'8am',9:'9am',10:'10am',11:'11am',12:'12pm',13:'1pm',14:'2pm',15:'3pm',16:'4pm',17:'5pm',18:'6pm',19:'7pm',20:'8pm',21:'9pm'};
+
+let rawRows = [];
+let pivot = null;
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const statusEl = document.getElementById('status');
+const filebar = document.getElementById('filebar');
+const filenameEl = document.getElementById('filename');
+const resultsPanel = document.getElementById('resultsPanel');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+document.getElementById('clearFile').addEventListener('click', () => {
+  rawRows = []; pivot = null;
+  filebar.classList.remove('show');
+  resultsPanel.style.display = 'none';
+  statusEl.textContent = '';
+  fileInput.value = '';
+});
+
+function setStatus(msg, kind){
+  statusEl.textContent = msg;
+  statusEl.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+function handleFile(file){
+  filenameEl.textContent = file.name;
+  filebar.classList.add('show');
+  setStatus('Reading ' + file.name + ' ...');
+
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheetName = wb.SheetNames[0];
+      const sheet = wb.Sheets[sheetName];
+      const json = XLSX.utils.sheet_to_json(sheet, { defval: null, raw: true });
+
+      const normalized = json.map(r => normalizeRow(r)).filter(r => r !== null);
+
+      if (!normalized.length) {
+        setStatus('No usable rows found. Check the file has date, day_of_week, hour, avg_wait_minutes columns.', 'error');
+        return;
+      }
+
+      rawRows = normalized;
+      pivot = buildPivot(rawRows);
+      renderResults();
+      setStatus('Loaded ' + rawRows.length + ' rows from "' + sheetName + '". Pivot built below.', 'ok');
+    } catch (err) {
+      console.error(err);
+      setStatus('Could not parse that file: ' + err.message, 'error');
+    }
+  };
+  reader.onerror = () => setStatus('Could not read the file.', 'error');
+  reader.readAsArrayBuffer(file);
+}
+
+function normalizeRow(r){
+  const keys = Object.keys(r);
+  const get = (name) => {
+    const k = keys.find(k => k.toLowerCase().trim() === name);
+    return k ? r[k] : undefined;
+  };
+
+  let day = get('day_of_week');
+  let hour = get('hour');
+  let hourLabel = get('hour_label');
+  let avgWait = get('avg_wait_minutes');
+  let count = get('transaction_count');
+  let date = get('date');
+
+  if (day == null || hour == null || avgWait == null) return null;
+
+  day = String(day).trim();
+  hour = Number(hour);
+  avgWait = Number(avgWait);
+  count = count == null ? null : Number(count);
+
+  if (!DAYS.includes(day) || Number.isNaN(hour) || Number.isNaN(avgWait)) return null;
+
+  return { date, day_of_week: day, hour, hour_label: hourLabel, avg_wait_minutes: avgWait, transaction_count: count };
+}
+
+function buildPivot(rows){
+  const groups = {};
+  rows.forEach(r => {
+    const key = r.day_of_week + '|' + r.hour;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r.avg_wait_minutes);
+  });
+
+  const table = {};
+  let totalCells = 0, filledCells = 0;
+  DAYS.forEach(d => {
+    table[d] = {};
+    HOURS.forEach(h => {
+      totalCells++;
+      const key = d + '|' + h;
+      if (groups[key] && groups[key].length) {
+        const vals = groups[key];
+        table[d][h] = vals.reduce((a,b) => a+b, 0) / vals.length;
+        filledCells++;
+      } else {
+        table[d][h] = null;
+      }
+    });
+  });
+
+  const totalTx = rows.reduce((a,r) => a + (r.transaction_count || 0), 0);
+  const dateSet = new Set(rows.map(r => String(r.date)));
+
+  return { table, totalCells, filledCells, totalTx, dayCount: dateSet.size };
+}
+
+function renderResults(){
+  resultsPanel.style.display = 'block';
+
+  const summaryRow = document.getElementById('summaryRow');
+  summaryRow.innerHTML = `
+    <div class="stat"><div class="num">${rawRows.length}</div><div class="lbl">source rows</div></div>
+    <div class="stat"><div class="num">${pivot.dayCount}</div><div class="lbl">unique dates</div></div>
+    <div class="stat"><div class="num">${pivot.totalTx.toLocaleString()}</div><div class="lbl">total transactions</div></div>
+    <div class="stat"><div class="num">${pivot.filledCells}/${pivot.totalCells}</div><div class="lbl">day&times;hour cells with data</div></div>
+  `;
+
+  const table = document.getElementById('pivotTable');
+  let thead = '<thead><tr><th>Day</th>';
+  HOURS.forEach(h => thead += `<th>${HOUR_LABELS[h]}</th>`);
+  thead += '</tr></thead>';
+
+  let tbody = '<tbody>';
+  DAYS.forEach(d => {
+    tbody += `<tr><td class="rowhead">${d}</td>`;
+    HOURS.forEach(h => {
+      const v = pivot.table[d][h];
+      if (v === null) {
+        tbody += '<td class="empty">&mdash;</td>';
+      } else {
+        const cls = v >= 3 ? 'hi' : '';
+        tbody += `<td class="${cls}">${v.toFixed(2)}</td>`;
+      }
+    });
+    tbody += '</tr>';
+  });
+  tbody += '</tbody>';
+
+  table.innerHTML = thead + tbody;
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  if (!pivot) return;
+
+  const wb = XLSX.utils.book_new();
+
+  const pivotAoa = [['Day', ...HOURS.map(h => HOUR_LABELS[h])]];
+  DAYS.forEach(d => {
+    const row = [d];
+    HOURS.forEach(h => {
+      const v = pivot.table[d][h];
+      row.push(v === null ? null : Number(v.toFixed(6)));
+    });
+    pivotAoa.push(row);
+  });
+  const wsPivot = XLSX.utils.aoa_to_sheet(pivotAoa);
+  wsPivot['!cols'] = [{ wch: 12 }, ...HOURS.map(() => ({ wch: 8 }))];
+  for (let c = 1; c <= HOURS.length; c++) {
+    for (let r = 1; r <= DAYS.length; r++) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (wsPivot[addr] && wsPivot[addr].v !== null) wsPivot[addr].z = '0.00';
+    }
+  }
+  XLSX.utils.book_append_sheet(wb, wsPivot, 'Average Wait');
+
+  const dataAoa = [['date','day_of_week','hour','hour_label','avg_wait_minutes','transaction_count']];
+  rawRows.forEach(r => {
+    dataAoa.push([r.date, r.day_of_week, r.hour, r.hour_label, r.avg_wait_minutes, r.transaction_count]);
+  });
+  const wsData = XLSX.utils.aoa_to_sheet(dataAoa);
+  wsData['!cols'] = [{ wch: 10 }, { wch: 12 }, { wch: 6 }, { wch: 10 }, { wch: 16 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, wsData, 'Wait Time Data');
+
+  XLSX.writeFile(wb, 'June 2026 Average Wait Time by Hour.xlsx');
+});
+
+document.getElementById('downloadCsv').addEventListener('click', () => {
+  if (!pivot) return;
+  let csv = ['Day', ...HOURS.map(h => HOUR_LABELS[h])].join(',') + '\n';
+  DAYS.forEach(d => {
+    const row = [d];
+    HOURS.forEach(h => {
+      const v = pivot.table[d][h];
+      row.push(v === null ? '' : v.toFixed(2));
+    });
+    csv += row.join(',') + '\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'average_wait_time_by_hour.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+
+<div id="pf-demo-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;
+display:flex;gap:6px;align-items:center;white-space:nowrap;max-width:calc(100% - 24px);overflow-x:auto;
+background:rgba(10,10,20,.92);color:#f0f0f8;border:1px solid rgba(0,245,255,.35);border-radius:100px;
+padding:6px 8px 6px 14px;font:12px/1.3 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)">
+<span style="opacity:.85">Demo &middot; sample data, fictional names</span><button id="pf-demo-btn" style="all:unset;cursor:pointer;background:#00f5ff;color:#030304;padding:6px 12px;border-radius:100px;font-weight:600">Load sample data</button>
+<a href="../index.html#projects" style="color:#00f5ff;text-decoration:none;padding:7px 10px">&larr; Portfolio</a>
+<button onclick="this.parentNode.remove()" aria-label="Close" style="all:unset;cursor:pointer;padding:4px 8px;opacity:.6">&times;</button>
+</div><script>document.getElementById("pf-demo-btn").onclick=function(){var s="date,day_of_week,hour,hour_label,avg_wait_minutes,transaction_count\n2026-06-01,Monday,9,9am,1.17,21\n2026-06-01,Monday,10,10am,1.55,8\n2026-06-01,Monday,11,11am,2.15,17\n2026-06-01,Monday,12,12pm,3.06,27\n2026-06-01,Monday,13,1pm,3.29,26\n2026-06-01,Monday,14,2pm,1.15,10\n2026-06-01,Monday,15,3pm,0.8,11\n2026-06-01,Monday,16,4pm,1.51,14\n2026-06-01,Monday,17,5pm,3.03,23\n2026-06-01,Monday,18,6pm,2.7,24\n2026-06-01,Monday,19,7pm,2.75,19\n2026-06-01,Monday,20,8pm,1.77,11\n2026-06-01,Monday,21,9pm,1.22,14\n2026-06-02,Tuesday,9,9am,1.57,12\n2026-06-02,Tuesday,10,10am,1.64,13\n2026-06-02,Tuesday,11,11am,1.65,7\n2026-06-02,Tuesday,12,12pm,2.47,22\n2026-06-02,Tuesday,13,1pm,2.77,19\n2026-06-02,Tuesday,14,2pm,1.07,14\n2026-06-02,Tuesday,15,3pm,0.79,10\n2026-06-02,Tuesday,16,4pm,1.12,15\n2026-06-02,Tuesday,17,5pm,1.91,26\n2026-06-02,Tuesday,18,6pm,3.02,27\n2026-06-02,Tuesday,19,7pm,2.45,27\n2026-06-02,Tuesday,20,8pm,1.43,11\n2026-06-02,Tuesday,21,9pm,1.5,8\n2026-06-03,Wednesday,9,9am,1.98,9\n2026-06-03,Wednesday,10,10am,0.3,13\n2026-06-03,Wednesday,11,11am,1.8,14\n2026-06-03,Wednesday,12,12pm,2.93,21\n2026-06-03,Wednesday,13,1pm,2.84,29\n2026-06-03,Wednesday,14,2pm,0.89,10\n2026-06-03,Wednesday,15,3pm,0.92,9\n2026-06-03,Wednesday,16,4pm,0.74,11\n2026-06-03,Wednesday,17,5pm,2.37,28\n2026-06-03,Wednesday,18,6pm,2.87,32\n2026-06-03,Wednesday,19,7pm,3.03,28\n2026-06-03,Wednesday,20,8pm,0.89,11\n2026-06-03,Wednesday,21,9pm,1.72,15\n2026-06-04,Thursday,9,9am,0.84,23\n2026-06-04,Thursday,10,10am,1.29,7\n2026-06-04,Thursday,11,11am,2.45,19\n2026-06-04,Thursday,12,12pm,2.57,29\n2026-06-04,Thursday,13,1pm,2.85,22\n2026-06-04,Thursday,14,2pm,1.8,15\n2026-06-04,Thursday,15,3pm,2.32,10\n2026-06-04,Thursday,16,4pm,2.5,13\n2026-06-04,Thursday,17,5pm,3.37,29\n2026-06-04,Thursday,18,6pm,2.65,30\n2026-06-04,Thursday,19,7pm,1.88,23\n2026-06-04,Thursday,20,8pm,2.08,9\n2026-06-04,Thursday,21,9pm,1.27,14\n2026-06-05,Friday,9,9am,2.29,21\n2026-06-05,Friday,10,10am,2.26,25\n2026-06-05,Friday,11,11am,2.7,28\n2026-06-05,Friday,12,12pm,3.76,33\n2026-06-05,Friday,13,1pm,3.56,28\n2026-06-05,Friday,14,2pm,1.1,26\n2026-06-05,Friday,15,3pm,3.18,26\n2026-06-05,Friday,16,4pm,1.75,23\n2026-06-05,Friday,17,5pm,4.1,35\n2026-06-05,Friday,18,6pm,2.56,35\n2026-06-05,Friday,19,7pm,3.81,38\n2026-06-05,Friday,20,8pm,2.08,20\n2026-06-05,Friday,21,9pm,2.67,24\n2026-06-06,Saturday,9,9am,2.23,20\n2026-06-06,Saturday,10,10am,2.57,22\n2026-06-06,Saturday,11,11am,1.52,22\n2026-06-06,Saturday,12,12pm,3.33,31\n2026-06-06,Saturday,13,1pm,4.1,32\n2026-06-06,Saturday,14,2pm,2.41,22\n2026-06-06,Saturday,15,3pm,2.34,16\n2026-06-06,Saturday,16,4pm,1.34,25\n2026-06-06,Saturday,17,5pm,3.68,34\n2026-06-06,Saturday,18,6pm,3.79,29\n2026-06-06,Saturday,19,7pm,3.58,31\n2026-06-06,Saturday,20,8pm,1.34,26\n2026-06-06,Saturday,21,9pm,2.7,22\n2026-06-07,Sunday,9,9am,1.0,11\n2026-06-07,Sunday,10,10am,0.62,9\n2026-06-07,Sunday,11,11am,0.79,17\n2026-06-07,Sunday,12,12pm,2.54,31\n2026-06-07,Sunday,13,1pm,2.9,24\n2026-06-07,Sunday,14,2pm,1.34,12\n2026-06-07,Sunday,15,3pm,0.58,14\n2026-06-07,Sunday,16,4pm,1.02,20\n2026-06-07,Sunday,17,5pm,2.65,20\n2026-06-07,Sunday,18,6pm,2.64,24\n2026-06-07,Sunday,19,7pm,2.16,20\n2026-06-07,Sunday,20,8pm,1.5,16\n2026-06-07,Sunday,21,9pm,1.11,21\n2026-06-08,Monday,9,9am,1.55,10\n2026-06-08,Monday,10,10am,2.07,9\n2026-06-08,Monday,11,11am,1.12,21\n2026-06-08,Monday,12,12pm,1.93,23\n2026-06-08,Monday,13,1pm,2.88,32\n2026-06-08,Monday,14,2pm,1.67,17\n2026-06-08,Monday,15,3pm,1.36,13\n2026-06-08,Monday,16,4pm,1.12,12\n2026-06-08,Monday,17,5pm,1.48,23\n2026-06-08,Monday,18,6pm,3.34,21\n2026-06-08,Monday,19,7pm,2.83,28\n2026-06-08,Monday,20,8pm,2.18,11\n2026-06-08,Monday,21,9pm,0.3,25\n2026-06-09,Tuesday,9,9am,1.93,17\n2026-06-09,Tuesday,10,10am,1.89,17\n2026-06-09,Tuesday,11,11am,1.3,14\n2026-06-09,Tuesday,12,12pm,2.61,28\n2026-06-09,Tuesday,13,1pm,3.08,19\n2026-06-09,Tuesday,14,2pm,1.45,18\n2026-06-09,Tuesday,15,3pm,1.08,12\n2026-06-09,Tuesday,16,4pm,1.32,11\n2026-06-09,Tuesday,17,5pm,3.21,19\n2026-06-09,Tuesday,18,6pm,2.96,34\n2026-06-09,Tuesday,19,7pm,2.39,24\n2026-06-09,Tuesday,20,8pm,1.23,10\n2026-06-09,Tuesday,21,9pm,0.84,15\n2026-06-10,Wednesday,9,9am,0.49,18\n2026-06-10,Wednesday,10,10am,1.32,18\n2026-06-10,Wednesday,11,11am,0.62,14\n2026-06-10,Wednesday,12,12pm,2.82,26\n2026-06-10,Wednesday,13,1pm,2.55,23\n2026-06-10,Wednesday,14,2pm,1.21,15\n2026-06-10,Wednesday,15,3pm,0.88,21\n2026-06-10,Wednesday,16,4pm,0.89,11\n2026-06-10,Wednesday,17,5pm,2.9,25\n2026-06-10,Wednesday,18,6pm,2.47,25\n2026-06-10,Wednesday,19,7pm,3.18,29\n2026-06-10,Wednesday,20,8pm,1.29,21\n2026-06-10,Wednesday,21,9pm,1.19,15\n2026-06-11,Thursday,9,9am,1.73,16\n2026-06-11,Thursday,10,10am,1.51,17\n2026-06-11,Thursday,11,11am,1.87,15\n2026-06-11,Thursday,12,12pm,2.35,26\n2026-06-11,Thursday,13,1pm,2.42,25\n2026-06-11,Thursday,14,2pm,1.55,17\n2026-06-11,Thursday,15,3pm,1.98,16\n2026-06-11,Thursday,16,4pm,0.73,17\n2026-06-11,Thursday,17,5pm,2.61,21\n2026-06-11,Thursday,18,6pm,2.42,22\n2026-06-11,Thursday,19,7pm,3.6,23\n2026-06-11,Thursday,20,8pm,1.63,17\n2026-06-11,Thursday,21,9pm,1.88,13\n2026-06-12,Friday,9,9am,2.26,13\n2026-06-12,Friday,10,10am,3.49,18\n2026-06-12,Friday,11,11am,2.83,22\n2026-06-12,Friday,12,12pm,3.69,35\n2026-06-12,Friday,13,1pm,3.77,34\n2026-06-12,Friday,14,2pm,2.36,19\n2026-06-12,Friday,15,3pm,2.08,19\n2026-06-12,Friday,16,4pm,1.9,26\n2026-06-12,Friday,17,5pm,2.96,27\n2026-06-12,Friday,18,6pm,3.72,34\n2026-06-12,Friday,19,7pm,3.57,33\n2026-06-12,Friday,20,8pm,1.82,19\n2026-06-12,Friday,21,9pm,2.52,22\n2026-06-13,Saturday,9,9am,2.44,12\n2026-06-13,Saturday,10,10am,2.72,21\n2026-06-13,Saturday,11,11am,1.31,17\n2026-06-13,Saturday,12,12pm,3.06,27\n2026-06-13,Saturday,13,1pm,2.89,28\n2026-06-13,Saturday,14,2pm,2.32,15\n2026-06-13,Saturday,15,3pm,2.4,18\n2026-06-13,Saturday,16,4pm,1.63,21\n2026-06-13,Saturday,17,5pm,2.8,26\n2026-06-13,Saturday,18,6pm,3.77,32\n2026-06-13,Saturday,19,7pm,3.12,29\n2026-06-13,Saturday,20,8pm,2.9,21\n2026-06-13,Saturday,21,9pm,2.19,29\n2026-06-14,Sunday,9,9am,1.23,12\n2026-06-14,Sunday,10,10am,0.95,6\n2026-06-14,Sunday,11,11am,1.64,14\n2026-06-14,Sunday,12,12pm,2.86,31\n2026-06-14,Sunday,13,1pm,2.77,17\n2026-06-14,Sunday,14,2pm,1.43,4\n2026-06-14,Sunday,15,3pm,1.45,21\n2026-06-14,Sunday,16,4pm,0.96,10\n2026-06-14,Sunday,17,5pm,2.83,31\n2026-06-14,Sunday,18,6pm,1.97,25\n2026-06-14,Sunday,19,7pm,3.04,25\n2026-06-14,Sunday,20,8pm,1.83,5\n2026-06-14,Sunday,21,9pm,1.04,19\n2026-06-15,Monday,9,9am,1.0,19\n2026-06-15,Monday,10,10am,1.29,16\n2026-06-15,Monday,11,11am,1.77,13\n2026-06-15,Monday,12,12pm,2.14,22\n2026-06-15,Monday,13,1pm,2.15,23\n2026-06-15,Monday,14,2pm,2.12,4\n2026-06-15,Monday,15,3pm,1.41,9\n2026-06-15,Monday,16,4pm,0.96,4\n2026-06-15,Monday,17,5pm,2.67,23\n2026-06-15,Monday,18,6pm,2.2,29\n2026-06-15,Monday,19,7pm,2.76,24\n2026-06-15,Monday,20,8pm,2.21,12\n2026-06-15,Monday,21,9pm,2.56,13\n2026-06-16,Tuesday,9,9am,1.88,9\n2026-06-16,Tuesday,10,10am,1.02,15\n2026-06-16,Tuesday,11,11am,0.69,15\n2026-06-16,Tuesday,12,12pm,2.34,31\n2026-06-16,Tuesday,13,1pm,2.21,23\n2026-06-16,Tuesday,14,2pm,0.98,7\n2026-06-16,Tuesday,15,3pm,1.25,9\n2026-06-16,Tuesday,16,4pm,1.63,10\n2026-06-16,Tuesday,17,5pm,3.03,22\n2026-06-16,Tuesday,18,6pm,2.3,25\n2026-06-16,Tuesday,19,7pm,3.46,23\n2026-06-16,Tuesday,20,8pm,1.91,15\n2026-06-16,Tuesday,21,9pm,0.3,16\n2026-06-17,Wednesday,9,9am,2.0,17\n2026-06-17,Wednesday,10,10am,0.89,10\n2026-06-17,Wednesday,11,11am,1.13,17\n2026-06-17,Wednesday,12,12pm,3.25,28\n2026-06-17,Wednesday,13,1pm,2.9,26\n2026-06-17,Wednesday,14,2pm,2.61,13\n2026-06-17,Wednesday,15,3pm,0.81,11\n2026-06-17,Wednesday,16,4pm,2.35,18\n2026-06-17,Wednesday,17,5pm,2.35,30\n2026-06-17,Wednesday,18,6pm,3.27,20\n2026-06-17,Wednesday,19,7pm,2.66,21\n2026-06-17,Wednesday,20,8pm,1.23,15\n2026-06-17,Wednesday,21,9pm,2.32,13\n2026-06-18,Thursday,9,9am,0.71,12\n2026-06-18,Thursday,10,10am,0.65,14\n2026-06-18,Thursday,11,11am,1.69,8\n2026-06-18,Thursday,12,12pm,2.99,20\n2026-06-18,Thursday,13,1pm,1.95,22\n2026-06-18,Thursday,14,2pm,1.32,12\n2026-06-18,Thursday,15,3pm,2.07,20\n2026-06-18,Thursday,16,4pm,0.89,17\n2026-06-18,Thursday,17,5pm,3.06,23\n2026-06-18,Thursday,18,6pm,2.74,21\n2026-06-18,Thursday,19,7pm,1.56,22\n2026-06-18,Thursday,20,8pm,1.38,12\n2026-06-18,Thursday,21,9pm,0.3,12\n2026-06-19,Friday,9,9am,2.1,22\n2026-06-19,Friday,10,10am,2.92,17\n2026-06-19,Friday,11,11am,2.04,31\n2026-06-19,Friday,12,12pm,3.89,31\n2026-06-19,Friday,13,1pm,3.14,32\n2026-06-19,Friday,14,2pm,2.07,23\n2026-06-19,Friday,15,3pm,2.59,21\n2026-06-19,Friday,16,4pm,1.71,26\n2026-06-19,Friday,17,5pm,5.24,30\n2026-06-19,Friday,18,6pm,3.59,31\n2026-06-19,Friday,19,7pm,3.39,29\n2026-06-19,Friday,20,8pm,2.34,20\n2026-06-19,Friday,21,9pm,2.35,14\n2026-06-20,Saturday,9,9am,0.98,23\n2026-06-20,Saturday,10,10am,2.53,16\n2026-06-20,Saturday,11,11am,3.1,18\n2026-06-20,Saturday,12,12pm,3.49,23\n2026-06-20,Saturday,13,1pm,3.59,37\n2026-06-20,Saturday,14,2pm,2.14,17\n2026-06-20,Saturday,15,3pm,2.04,28\n2026-06-20,Saturday,16,4pm,2.82,21\n2026-06-20,Saturday,17,5pm,3.92,33\n2026-06-20,Saturday,18,6pm,3.12,32\n2026-06-20,Saturday,19,7pm,3.58,35\n2026-06-20,Saturday,20,8pm,2.13,23\n2026-06-20,Saturday,21,9pm,2.86,25\n2026-06-21,Sunday,9,9am,1.52,6\n2026-06-21,Sunday,10,10am,1.12,13\n2026-06-21,Sunday,11,11am,1.69,17\n2026-06-21,Sunday,12,12pm,2.69,24\n2026-06-21,Sunday,13,1pm,2.09,27\n2026-06-21,Sunday,14,2pm,1.36,11\n2026-06-21,Sunday,15,3pm,0.4,17\n2026-06-21,Sunday,16,4pm,1.75,9\n2026-06-21,Sunday,17,5pm,2.66,30\n2026-06-21,Sunday,18,6pm,3.07,25\n2026-06-21,Sunday,19,7pm,2.09,27\n2026-06-21,Sunday,20,8pm,1.68,9\n2026-06-21,Sunday,21,9pm,2.24,12\n2026-06-22,Monday,9,9am,1.48,14\n2026-06-22,Monday,10,10am,1.06,7\n2026-06-22,Monday,11,11am,2.24,14\n2026-06-22,Monday,12,12pm,1.33,18\n2026-06-22,Monday,13,1pm,1.66,27\n2026-06-22,Monday,14,2pm,0.54,14\n2026-06-22,Monday,15,3pm,0.81,13\n2026-06-22,Monday,16,4pm,1.28,5\n2026-06-22,Monday,17,5pm,2.37,21\n2026-06-22,Monday,18,6pm,2.75,20\n2026-06-22,Monday,19,7pm,2.82,29\n2026-06-22,Monday,20,8pm,1.85,8\n2026-06-22,Monday,21,9pm,2.66,16\n2026-06-23,Tuesday,9,9am,1.68,12\n2026-06-23,Tuesday,10,10am,0.73,13\n2026-06-23,Tuesday,11,11am,1.04,8\n2026-06-23,Tuesday,12,12pm,2.09,25\n2026-06-23,Tuesday,13,1pm,2.04,26\n2026-06-23,Tuesday,14,2pm,1.12,8\n2026-06-23,Tuesday,15,3pm,0.84,20\n2026-06-23,Tuesday,16,4pm,1.62,8\n2026-06-23,Tuesday,17,5pm,2.47,28\n2026-06-23,Tuesday,18,6pm,2.41,27\n2026-06-23,Tuesday,19,7pm,2.06,25\n2026-06-23,Tuesday,20,8pm,1.26,20\n2026-06-23,Tuesday,21,9pm,0.81,13\n2026-06-24,Wednesday,9,9am,0.77,15\n2026-06-24,Wednesday,10,10am,0.74,14\n2026-06-24,Wednesday,11,11am,2.52,14\n2026-06-24,Wednesday,12,12pm,2.93,26\n2026-06-24,Wednesday,13,1pm,2.6,18\n2026-06-24,Wednesday,14,2pm,1.9,15\n2026-06-24,Wednesday,15,3pm,1.69,18\n2026-06-24,Wednesday,16,4pm,1.57,13\n2026-06-24,Wednesday,17,5pm,3.1,29\n2026-06-24,Wednesday,18,6pm,1.96,17\n2026-06-24,Wednesday,19,7pm,1.82,33\n2026-06-24,Wednesday,20,8pm,1.03,17\n2026-06-24,Wednesday,21,9pm,1.44,19\n2026-06-25,Thursday,9,9am,1.37,12\n2026-06-25,Thursday,10,10am,2.24,13\n2026-06-25,Thursday,11,11am,1.77,7\n2026-06-25,Thursday,12,12pm,3.0,26\n2026-06-25,Thursday,13,1pm,2.25,28\n2026-06-25,Thursday,14,2pm,1.0,18\n2026-06-25,Thursday,15,3pm,1.33,18\n2026-06-25,Thursday,16,4pm,1.15,14\n2026-06-25,Thursday,17,5pm,2.17,29\n2026-06-25,Thursday,18,6pm,1.82,25\n2026-06-25,Thursday,19,7pm,2.43,24\n2026-06-25,Thursday,20,8pm,1.31,10\n2026-06-25,Thursday,21,9pm,1.58,11\n2026-06-26,Friday,9,9am,2.1,15\n2026-06-26,Friday,10,10am,1.96,20\n2026-06-26,Friday,11,11am,2.59,25\n2026-06-26,Friday,12,12pm,3.44,36\n2026-06-26,Friday,13,1pm,4.07,41\n2026-06-26,Friday,14,2pm,2.14,20\n2026-06-26,Friday,15,3pm,2.81,20\n2026-06-26,Friday,16,4pm,1.2,24\n2026-06-26,Friday,17,5pm,3.82,27\n2026-06-26,Friday,18,6pm,3.05,33\n2026-06-26,Friday,19,7pm,3.02,38\n2026-06-26,Friday,20,8pm,2.53,24\n2026-06-26,Friday,21,9pm,2.31,26\n2026-06-27,Saturday,9,9am,2.32,16\n2026-06-27,Saturday,10,10am,2.28,22\n2026-06-27,Saturday,11,11am,2.09,19\n2026-06-27,Saturday,12,12pm,3.15,31\n2026-06-27,Saturday,13,1pm,3.63,31\n2026-06-27,Saturday,14,2pm,1.87,23\n2026-06-27,Saturday,15,3pm,2.62,30\n2026-06-27,Saturday,16,4pm,2.32,24\n2026-06-27,Saturday,17,5pm,2.63,27\n2026-06-27,Saturday,18,6pm,2.75,33\n2026-06-27,Saturday,19,7pm,2.88,37\n2026-06-27,Saturday,20,8pm,2.5,21\n2026-06-27,Saturday,21,9pm,1.6,15\n2026-06-28,Sunday,9,9am,1.34,13\n2026-06-28,Sunday,10,10am,0.87,14\n2026-06-28,Sunday,11,11am,0.65,10\n2026-06-28,Sunday,12,12pm,2.22,22\n2026-06-28,Sunday,13,1pm,3.21,22\n2026-06-28,Sunday,14,2pm,0.88,14\n2026-06-28,Sunday,15,3pm,1.06,9\n2026-06-28,Sunday,16,4pm,1.97,10\n2026-06-28,Sunday,17,5pm,2.16,27\n2026-06-28,Sunday,18,6pm,2.4,21\n2026-06-28,Sunday,19,7pm,2.41,19\n2026-06-28,Sunday,20,8pm,1.88,16\n2026-06-28,Sunday,21,9pm,1.11,7\n2026-06-29,Monday,9,9am,0.68,15\n2026-06-29,Monday,10,10am,1.29,14\n2026-06-29,Monday,11,11am,1.48,16\n2026-06-29,Monday,12,12pm,2.67,22\n2026-06-29,Monday,13,1pm,3.81,23\n2026-06-29,Monday,14,2pm,0.85,16\n2026-06-29,Monday,15,3pm,1.11,11\n2026-06-29,Monday,16,4pm,1.99,12\n2026-06-29,Monday,17,5pm,1.85,23\n2026-06-29,Monday,18,6pm,2.2,23\n2026-06-29,Monday,19,7pm,1.46,27\n2026-06-29,Monday,20,8pm,0.31,15\n2026-06-29,Monday,21,9pm,0.93,6\n2026-06-30,Tuesday,9,9am,1.31,12\n2026-06-30,Tuesday,10,10am,1.14,16\n2026-06-30,Tuesday,11,11am,1.89,16\n2026-06-30,Tuesday,12,12pm,2.56,17\n2026-06-30,Tuesday,13,1pm,2.12,26\n2026-06-30,Tuesday,14,2pm,1.27,15\n2026-06-30,Tuesday,15,3pm,1.35,13\n2026-06-30,Tuesday,16,4pm,1.15,17\n2026-06-30,Tuesday,17,5pm,1.51,28\n2026-06-30,Tuesday,18,6pm,2.22,21\n2026-06-30,Tuesday,19,7pm,2.45,24\n2026-06-30,Tuesday,20,8pm,1.18,11\n2026-06-30,Tuesday,21,9pm,1.25,17";handleFile(new File([s],"sample-wait-times.csv",{type:"text/csv"}));};</script>
+</body>
+</html>
