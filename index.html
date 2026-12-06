@@ -153,7 +153,7 @@ nav a.active { color: var(--cyan); background: rgba(0,245,255,0.08); }
 /* ═══════════════════════════════════════════════════════════════
    LAYOUT HELPERS
 ═══════════════════════════════════════════════════════════════ */
-.wrap   { max-width:1180px; margin:0 auto; padding:0 3rem; position:relative; z-index:2; }
+.wrap   { max-width:1180px; width:100%; min-width:0; margin:0 auto; padding:0 3rem; position:relative; z-index:2; }
 section { padding: 10rem 0; position:relative; }
 
 /* Reveal on scroll */
@@ -412,6 +412,9 @@ section { padding: 10rem 0; position:relative; }
 }
 .tl-company { color:var(--txt2); font-size:.85rem; margin-bottom:1rem; }
 .tl-desc { color:var(--txt3); font-size:.9rem; line-height:1.8; }
+.tl-list { list-style:none; margin-top:.9rem; display:grid; gap:.55rem; }
+.tl-list li { position:relative; padding-left:1.2rem; color:var(--txt3); font-size:.86rem; line-height:1.7; }
+.tl-list li::before { content:''; position:absolute; left:0; top:.7em; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px rgba(0,245,255,.6); }
 .tl-item:hover .tl-role { color:var(--cyan); transition:color .2s; }
 
 
@@ -584,13 +587,27 @@ footer span { color:var(--cyan); }
   .featured-project{ grid-template-columns:1fr; }
   .tl-item       { grid-template-columns:1fr; gap:.75rem; }
   .hero-title    { font-size:clamp(3rem,12vw,5rem); letter-spacing:-2px; }
-  nav            { left:1rem; right:1rem; transform:none; width:calc(100%-2rem); border-radius:var(--r); }
+  nav            { left:12px; right:12px; transform:none; animation:none; width:auto; overflow-x:auto;
+                   scrollbar-width:none; padding:6px; }
+  nav::-webkit-scrollbar { display:none; }
 }
 @media(max-width:600px){
   .wrap          { padding:0 1.5rem; }
   section        { padding:6rem 0; }
-  .hero-btns     { flex-direction:column; }
+  .hero-btns     { flex-direction:column; align-items:flex-start; }
   .projects-grid { grid-template-columns:1fr; }
+  .hero-title    { font-size:10.5vw; letter-spacing:-1px; }
+  .hero-badge    { font-size:.66rem; letter-spacing:.5px; flex-wrap:wrap; }
+  .nav-logo      { display:none; }
+  nav a          { padding:7px 11px; font-size:.7rem; }
+  .hero-stats    { gap:.7rem; }
+  .stat-chip     { padding:10px 14px; }
+  .contact-info  { flex-direction:column; gap:.6rem; align-items:center; }
+  .fp-body       { padding:1.6rem; }
+  .fp-title      { font-size:1.35rem; letter-spacing:-.5px; }
+  .fp-visual     { padding:1.5rem; font-size:4rem; }
+  .scroll-hint   { display:none; }
+  .h2, .fp-title, .pcard-title { overflow-wrap:anywhere; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -674,7 +691,7 @@ footer span { color:var(--cyan); }
         </div>
         <div class="stat-chip">
           <div>
-            <div class="num">3+</div>
+            <div class="num">5+</div>
             <div class="lbl">Yrs Leadership</div>
           </div>
         </div>
@@ -725,36 +742,44 @@ footer span { color:var(--cyan); }
 
         <div class="stats-2x2 reveal d4">
           <div class="stat2"><div class="n">2022</div><div class="l">CS Graduate</div></div>
-          <div class="stat2"><div class="n">3+</div><div class="l">Years Leadership</div></div>
+          <div class="stat2"><div class="n">5+</div><div class="l">Years Leadership</div></div>
           <div class="stat2"><div class="n">2</div><div class="l">States Called Home</div></div>
           <div class="stat2"><div class="n">∞</div><div class="l">Miles Ridden</div></div>
         </div>
       </div>
 
       <div class="skills-panel reveal d3">
-        <div class="skills-label">Technical Skills</div>
+        <div class="skills-label">Skills</div>
 
         <!-- Row 1 -->
         <div class="marquee-wrap">
-          <div class="marquee-track" style="--ms:22s;">
-            <span class="skill-pill">Java</span><span class="skill-pill">Python</span><span class="skill-pill">C++</span><span class="skill-pill">C#</span><span class="skill-pill">JavaScript</span><span class="skill-pill">HTML/CSS</span><span class="skill-pill">SQL</span>
-            <span class="skill-pill">Java</span><span class="skill-pill">Python</span><span class="skill-pill">C++</span><span class="skill-pill">C#</span><span class="skill-pill">JavaScript</span><span class="skill-pill">HTML/CSS</span><span class="skill-pill">SQL</span>
+          <div class="marquee-track" style="--ms:26s;">
+            <span class="skill-pill">Python</span><span class="skill-pill">JavaScript</span><span class="skill-pill">Java</span><span class="skill-pill">C++</span><span class="skill-pill">C#</span><span class="skill-pill">HTML/CSS</span><span class="skill-pill">SQL</span><span class="skill-pill">Node.js</span><span class="skill-pill">Electron</span>
+            <span class="skill-pill">Python</span><span class="skill-pill">JavaScript</span><span class="skill-pill">Java</span><span class="skill-pill">C++</span><span class="skill-pill">C#</span><span class="skill-pill">HTML/CSS</span><span class="skill-pill">SQL</span><span class="skill-pill">Node.js</span><span class="skill-pill">Electron</span>
           </div>
         </div>
 
         <!-- Row 2 -->
         <div class="marquee-wrap">
-          <div class="marquee-track rev" style="--ms:18s;">
-            <span class="skill-pill">Data Structures</span><span class="skill-pill">Algorithms</span><span class="skill-pill">Git / GitHub</span><span class="skill-pill">Canvas API</span><span class="skill-pill">Claude AI API</span><span class="skill-pill">REST APIs</span>
-            <span class="skill-pill">Data Structures</span><span class="skill-pill">Algorithms</span><span class="skill-pill">Git / GitHub</span><span class="skill-pill">Canvas API</span><span class="skill-pill">Claude AI API</span><span class="skill-pill">REST APIs</span>
+          <div class="marquee-track rev" style="--ms:24s;">
+            <span class="skill-pill">Raspberry Pi</span><span class="skill-pill">Arduino</span><span class="skill-pill">Computer Vision</span><span class="skill-pill">YOLO</span><span class="skill-pill">MediaPipe</span><span class="skill-pill">Hailo AI HAT</span><span class="skill-pill">Ollama / Local LLMs</span><span class="skill-pill">Claude API</span><span class="skill-pill">Claude Code</span>
+            <span class="skill-pill">Raspberry Pi</span><span class="skill-pill">Arduino</span><span class="skill-pill">Computer Vision</span><span class="skill-pill">YOLO</span><span class="skill-pill">MediaPipe</span><span class="skill-pill">Hailo AI HAT</span><span class="skill-pill">Ollama / Local LLMs</span><span class="skill-pill">Claude API</span><span class="skill-pill">Claude Code</span>
           </div>
         </div>
 
         <!-- Row 3 -->
         <div class="marquee-wrap">
-          <div class="marquee-track" style="--ms:26s;">
-            <span class="skill-pill">Process Optimization</span><span class="skill-pill">Team Leadership</span><span class="skill-pill">Inventory Systems</span><span class="skill-pill">Compliance</span><span class="skill-pill">Cybersecurity</span>
-            <span class="skill-pill">Process Optimization</span><span class="skill-pill">Team Leadership</span><span class="skill-pill">Inventory Systems</span><span class="skill-pill">Compliance</span><span class="skill-pill">Cybersecurity</span>
+          <div class="marquee-track" style="--ms:30s;">
+            <span class="skill-pill">Playwright Automation</span><span class="skill-pill">ExcelJS / SheetJS</span><span class="skill-pill">CSV Data Pipelines</span><span class="skill-pill">Chart.js</span><span class="skill-pill">Pygame</span><span class="skill-pill">Godot</span><span class="skill-pill">Git / GitHub</span><span class="skill-pill">GitHub Pages</span><span class="skill-pill">Firebase</span><span class="skill-pill">Vercel</span>
+            <span class="skill-pill">Playwright Automation</span><span class="skill-pill">ExcelJS / SheetJS</span><span class="skill-pill">CSV Data Pipelines</span><span class="skill-pill">Chart.js</span><span class="skill-pill">Pygame</span><span class="skill-pill">Godot</span><span class="skill-pill">Git / GitHub</span><span class="skill-pill">GitHub Pages</span><span class="skill-pill">Firebase</span><span class="skill-pill">Vercel</span>
+          </div>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="marquee-wrap">
+          <div class="marquee-track rev" style="--ms:28s;">
+            <span class="skill-pill">Team Leadership</span><span class="skill-pill">Hiring & Onboarding</span><span class="skill-pill">Scheduling</span><span class="skill-pill">Performance Reviews</span><span class="skill-pill">HR Compliance</span><span class="skill-pill">Curriculum Design</span><span class="skill-pill">Student Coaching</span><span class="skill-pill">Inventory (METRC)</span><span class="skill-pill">Process Optimization</span>
+            <span class="skill-pill">Team Leadership</span><span class="skill-pill">Hiring & Onboarding</span><span class="skill-pill">Scheduling</span><span class="skill-pill">Performance Reviews</span><span class="skill-pill">HR Compliance</span><span class="skill-pill">Curriculum Design</span><span class="skill-pill">Student Coaching</span><span class="skill-pill">Inventory (METRC)</span><span class="skill-pill">Process Optimization</span>
           </div>
         </div>
 
@@ -791,7 +816,15 @@ footer span { color:var(--cyan); }
         <div class="tl-right">
           <div class="tl-role">Operations Manager</div>
           <div class="tl-company">Regulated Retail Operations · Sacramento, CA</div>
-          <p class="tl-desc">Promoted from Supervisor and Store Manager to Operations Manager in 2026. Run daily operations, scheduling, onboarding and HR for a high volume store and its delivery fleet. Manage METRC inventory systems and delivery logistics. Built the store's in house reporting tools (AOV coaching, fleet safety, wait times, scheduling), replacing manual spreadsheet work.</p>
+          <p class="tl-desc">Promoted from Supervisor to Store Manager to Operations Manager. Run daily operations for a high volume store and its delivery fleet, and act as the on site HR lead working with an outsourced HR provider.</p>
+          <ul class="tl-list">
+            <li>Handle hiring, onboarding, scheduling and progressive discipline for a rotating team of 30+</li>
+            <li>Wrote 16+ performance reviews, plus 30 and 60 day action plans and promotion packets for leads in training</li>
+            <li>Ran a full I-9 audit and HR file cleanup, covering California workplace violence prevention training and required notices, and built a private HR file tracker that runs offline from a USB drive</li>
+            <li>Built the Manager Hub: AOV coaching reports, fleet safety dashboard, schedule and breaksheet generator, and nightly restock lists, with AOV math validated against the original reports</li>
+            <li>Automated recurring work with AI: attendance exception email drafts, a daily inbox triage, and bundle ad banners that went from hours to minutes</li>
+            <li>Manage METRC inventory, cycle counts and delivery logistics</li>
+          </ul>
         </div>
       </div>
 
@@ -803,7 +836,15 @@ footer span { color:var(--cyan); }
         <div class="tl-right">
           <div class="tl-role">AI Track Coach</div>
           <div class="tl-company">LettuceBuild · Part time</div>
-          <p class="tl-desc">Coach students building real projects in coding, web and game development, apps and AI, from first HTML pages to hardware and app challenge entries.</p>
+          <p class="tl-desc">Coach students and student teams building real software and AI hardware projects. Took over several classes from departing coaches and run them on my own.</p>
+          <ul class="tl-list">
+            <li>Coached two students to Congressional App Challenge submissions: an AI Taekwondo judge running pose detection on a Raspberry Pi 5 with a Hailo AI accelerator, and an AI volleyball stat tracker</li>
+            <li>Tech coach for Farmify, a 1st place Future Impact Challenge team building wireless soil sensors, through a finished hardware prototype</li>
+            <li>Taught game development from Pygame platformers to a Godot game published on itch.io, plus deployment with GitHub Pages, Firebase and Vercel</li>
+            <li>Designed a three level Vibe Coding curriculum (Builder, Deployer, Developer) for building and shipping software with AI tools</li>
+            <li>Co developing an AI summer camp with the CEO, covering AI tools, local open source models and agent workflows</li>
+            <li>Built a school outreach strategy and a browser based CRM to support expanding into school partnerships</li>
+          </ul>
         </div>
       </div>
 
