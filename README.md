@@ -1,6 +1,6 @@
 # Parit M. Patel | Portfolio
 
-Live site: https://sillyyyoshi-eng.github.io/portfolio/
+Live site: https://sillyyyoshi-eng.github.io/PortfolioParitPatel/
 
 Personal portfolio built with plain HTML, CSS and JavaScript. No frameworks, no build step.
 
@@ -28,6 +28,6 @@ Open `index.html` in a browser. A few demos load libraries from a CDN, so you ne
 
 ## Publish with GitHub Pages
 
-1. Push this folder to a repo named `portfolio`.
+1. Push this folder to the `PortfolioParitPatel` repo.
 2. Repo Settings, then Pages, then Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`.
-3. The site goes live at `https://<your-username>.github.io/portfolio/` within a minute or two.
+3. The site goes live at `https://sillyyyoshi-eng.github.io/PortfolioParitPatel/` within a minute or two.
